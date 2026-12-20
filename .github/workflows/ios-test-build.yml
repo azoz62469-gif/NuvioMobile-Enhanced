@@ -103,6 +103,12 @@ jobs:
           } >> "${gradle_user_home}/gradle.properties"
           cat "${gradle_user_home}/gradle.properties"
 
+      - name: Run batch download selection tests
+        run: >-
+          ./gradlew :composeApp:testAndroidHostTest
+          --tests "com.nuvio.app.features.downloads.BatchDownloadSelectionTest"
+          --stacktrace
+
       - name: Prepare iOS dependencies
         run: ./scripts/prepare-ios-dependencies.sh
 

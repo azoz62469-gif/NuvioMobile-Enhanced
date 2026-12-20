@@ -90,6 +90,22 @@ fun batchEpisodeKey(season: Int, episode: Int?): String = "${season}_${episode ?
 
 fun MetaVideo.batchKey(season: Int): String = batchEpisodeKey(season, episode)
 
+/**
+ * Replaces the current selection with every numbered episode in [season], excluding
+ * episodes that already have a download. This keeps the "download full season" action
+ * predictable even when episodes from another season were selected earlier.
+ */
+internal fun BatchDownloadPlan.withWholeSeasonSelection(
+    season: Int,
+    unavailableKeys: Set<String> = emptySet(),
+): BatchDownloadPlan {
+    val selectedKeys = episodesBySeason[season].orEmpty()
+        .mapNotNull { episode -> episode.episode?.let { batchEpisodeKey(season, it) } }
+        .filterNot { it in unavailableKeys }
+        .toSet()
+    return copy(selectedEpisodeKeys = selectedKeys)
+}
+
 /** Returns the existing non-failed download for this logical episode. */
 private fun List<DownloadItem>.downloadFor(logicalKey: String): DownloadItem? =
     firstOrNull { it.logicalContentKey == logicalKey && it.status != DownloadStatus.Failed }
@@ -252,6 +268,31 @@ object BatchDownloadCoordinator {
 
     fun selectAllForSeason(season: Int) {
         updateSeasonSelection(season) { _, isUnavailable -> !isUnavailable }
+    }
+
+    /** Selects every downloadable episode in [season] and opens source selection once. */
+    fun selectWholeSeasonAndContinue(season: Int) {
+        DownloadsRepository.ensureLoaded()
+        val currentDownloads = DownloadsRepository.uiState.value.items
+        _activePlan.update { current ->
+            if (current == null) return@update null
+            val unavailableKeys = current.episodesBySeason[season].orEmpty()
+                .filter { episode ->
+                    isBatchEpisodeUnavailable(
+                        currentDownloads = currentDownloads,
+                        metaId = current.meta.id,
+                        episode = episode,
+                        season = season,
+                    )
+                }
+                .map { episode -> episode.batchKey(season) }
+                .toSet()
+            current.withWholeSeasonSelection(
+                season = season,
+                unavailableKeys = unavailableKeys,
+            )
+        }
+        continueToSourceSelection()
     }
 
     fun selectUnwatchedForSeason(

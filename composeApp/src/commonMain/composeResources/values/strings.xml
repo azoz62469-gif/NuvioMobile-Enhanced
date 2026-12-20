@@ -3296,6 +3296,7 @@
     <string name="downloads_stream_fallback_title">Stream</string>
     <string name="downloads_action_queue">Queue download</string>
     <string name="downloads_action_continue_source_selection">Continue to source selection</string>
+    <string name="downloads_download_full_season">Download full season (%1$d)</string>
     <string name="downloads_season_step_indicator">Season %1$d of %2$d</string>
     <string name="downloads_override_source">Change</string>
     <string name="downloads_select_source_dialog_title">Select stream for E%1$d</string>

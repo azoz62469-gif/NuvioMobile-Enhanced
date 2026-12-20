@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -169,6 +170,9 @@ private fun EpisodeSelectionDialog(
             }
             val currentSeasonEpisodes = plan.episodesBySeason[plan.visibleSeason].orEmpty()
             val currentSeasonLabel = seasonLabel(plan.visibleSeason)
+            val fullSeasonCount = currentSeasonEpisodes.count { episode ->
+                episode.episode != null && !isUnavailable(episode, plan.visibleSeason)
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -205,7 +209,7 @@ private fun EpisodeSelectionDialog(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 260.dp),
+                    .heightIn(max = 200.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 items(
@@ -281,6 +285,31 @@ private fun EpisodeSelectionDialog(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            if (currentSeasonEpisodes.size > 1 && fullSeasonCount > 0) {
+                OutlinedButton(
+                    onClick = {
+                        BatchDownloadCoordinator.selectWholeSeasonAndContinue(plan.visibleSeason)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Download,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(
+                            Res.string.downloads_download_full_season,
+                            fullSeasonCount,
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
 
         DialogButtons {
