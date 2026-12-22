@@ -21,6 +21,14 @@ on:
           - skip-static-init
           - skip-devirtualization
           - skip-both
+      runner:
+        description: "macOS runner image (xcode-27 has Xcode 27.1; macos-26 has Xcode 26.6)"
+        required: true
+        type: choice
+        default: xcode-27
+        options:
+          - xcode-27
+          - macos-26
 
 permissions:
   contents: read
@@ -32,10 +40,9 @@ concurrency:
 jobs:
   build:
     name: Build unsigned full ${{ inputs.configuration }} IPA
-    runs-on: xcode-27
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: ${{ inputs.configuration == 'Release' && 180 || 30 }}
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
       GRADLE_OPTS: -Dfile.encoding=UTF-8
       IOS_CONFIGURATION: ${{ inputs.configuration }}
       NUVIO_IOS_PHASE_PROFILE: ${{ inputs.disable_phases }}
@@ -66,8 +73,13 @@ jobs:
           restore-keys: |
             konan-${{ runner.os }}-${{ runner.arch }}-
 
+      - name: Select Xcode 27 toolchain
+        if: ${{ inputs.runner == 'xcode-27' }}
+        run: echo "DEVELOPER_DIR=/Applications/Xcode_27.1.app/Contents/Developer" >> "${GITHUB_ENV}"
+
       - name: Verify Apple toolchain
         run: |
+          echo "Runner image: ${{ inputs.runner }}"
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
