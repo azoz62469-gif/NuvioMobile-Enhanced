@@ -146,11 +146,7 @@ internal fun LazyListScope.downloadsSettingsContent(
                     onClick = { showResolutionDialog = true },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
-                listOf(
-                    DownloadConcurrencyLimit.TotalDownloads,
-                    DownloadConcurrencyLimit.ConcurrentShows,
-                    DownloadConcurrencyLimit.EpisodesPerShow,
-                ).forEach { limit ->
+                listOf(DownloadConcurrencyLimit.TotalDownloads).forEach { limit ->
                     ConcurrencyLimitRow(
                         limit = limit,
                         value = concurrencyLimits.getValue(limit),

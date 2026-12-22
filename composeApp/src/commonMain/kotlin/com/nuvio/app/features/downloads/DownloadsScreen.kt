@@ -72,7 +72,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DownloadsScreen(
-    onBack: () -> Unit,
+    onBack: (() -> Unit)? = null,
     onOpenDownload: (DownloadItem) -> Unit,
     onOpenDetails: (DownloadItem) -> Unit,
     initialShowId: String? = null,
@@ -143,12 +143,10 @@ fun DownloadsScreen(
                 } else {
                     selectedShowTitle ?: stringResource(Res.string.downloads_show_downloads)
                 },
-                onBack = {
-                    if (selectedShowId != null) {
-                        onBackFromShow?.invoke() ?: run { selectedShowId = null }
-                    } else {
-                        onBack()
-                    }
+                onBack = if (selectedShowId != null) {
+                    { onBackFromShow?.invoke() ?: run { selectedShowId = null } }
+                } else {
+                    onBack
                 },
                 actions = {
                     if (nativeToolbarOwner != null) return@NuvioScreenHeader
@@ -512,7 +510,15 @@ private fun List<DownloadItem>.downloadedEntries(): List<DownloadedEntry> {
                 downloadingCount = downloadingByShow[showId] ?: 0,
             )
         }
-    return (movies + shows).sortedByDescending { it.addedAtEpochMs }
+    val sortedShows = shows.sortedWith(
+        compareBy<DownloadedEntry.Show> { entry -> entry.episodes.first().title.trim().lowercase() }
+            .thenBy { entry -> entry.episodes.first().parentMetaId },
+    )
+    val sortedMovies = movies.sortedWith(
+        compareBy<DownloadedEntry.Movie> { entry -> entry.item.title.trim().lowercase() }
+            .thenBy { entry -> entry.item.id },
+    )
+    return sortedShows + sortedMovies
 }
 
 private fun DownloadItem.toggleTransfer() {

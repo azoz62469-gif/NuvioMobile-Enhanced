@@ -707,6 +707,7 @@ internal fun PlayerScreenRuntime.switchToDownloadedEpisode(
 
 internal fun PlayerScreenRuntime.playNextEpisode(automatic: Boolean = false) {
     if (nextEpisodeAutoPlaySearching || nextEpisodeAutoPlayCountdown != null) return
+    nextEpisodeOfflineUnavailable = false
     nextEpisodePreloadTriggered = false
     val playbackKey = activePlaybackKey
     val nextVideoId = nextEpisodeInfo?.takeIf { it.hasAired }?.videoId ?: return
@@ -756,6 +757,9 @@ internal fun PlayerScreenRuntime.playNextEpisode(automatic: Boolean = false) {
         },
         onNextEpisodeCardVisibleChanged = {
             if (playbackKey == activePlaybackKey) showNextEpisodeCard = it
+        },
+        onOfflineUnavailableChanged = { unavailable ->
+            if (playbackKey == activePlaybackKey) nextEpisodeOfflineUnavailable = unavailable
         },
     )?.let { job ->
         nextEpisodeAutoPlayJob = job

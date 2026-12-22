@@ -61,6 +61,8 @@ import nuvio.composeapp.generated.resources.compose_player_episode_title_format
 import nuvio.composeapp.generated.resources.detail_btn_play
 import nuvio.composeapp.generated.resources.player_next_episode
 import nuvio.composeapp.generated.resources.player_next_episode_finding_source
+import nuvio.composeapp.generated.resources.player_next_episode_not_downloaded_badge
+import nuvio.composeapp.generated.resources.player_next_episode_not_downloaded_message
 import nuvio.composeapp.generated.resources.player_next_episode_playing_via_countdown
 import nuvio.composeapp.generated.resources.player_next_episode_thumbnail
 import nuvio.composeapp.generated.resources.player_next_episode_unaired
@@ -77,6 +79,7 @@ fun NextEpisodeCard(
     isAutoPlaySearching: Boolean,
     autoPlaySourceName: String?,
     autoPlayCountdownSec: Int?,
+    offlineUnavailable: Boolean = false,
     stillWatchingCountdownSec: Int?,
     blurred: Boolean,
     onPlayNext: () -> Unit,
@@ -86,7 +89,7 @@ fun NextEpisodeCard(
     if (nextEpisode == null) return
 
     PlatformBackHandler(enabled = visible, onBack = onDismiss)
-    val isPlayable = nextEpisode.hasAired
+    val isPlayable = nextEpisode.hasAired && !offlineUnavailable
     var dragOffsetX by remember(nextEpisode.videoId) { mutableFloatStateOf(0f) }
     var dragging by remember(nextEpisode.videoId) { mutableStateOf(false) }
     val animatedOffsetX by animateFloatAsState(
@@ -221,6 +224,7 @@ fun NextEpisodeCard(
                 val autoPlayStatus = when {
                     stillWatchingCountdownSec != null ->
                         stringResource(Res.string.player_still_watching_countdown, stillWatchingCountdownSec)
+                    offlineUnavailable -> stringResource(Res.string.player_next_episode_not_downloaded_message)
                     !isPlayable && !nextEpisode.unairedMessage.isNullOrBlank() -> nextEpisode.unairedMessage
                     isAutoPlaySearching -> stringResource(Res.string.player_next_episode_finding_source)
                     !autoPlaySourceName.isNullOrBlank() && autoPlayCountdownSec != null ->
@@ -261,6 +265,8 @@ fun NextEpisodeCard(
                 Text(
                     text = if (isPlayable) {
                         stringResource(Res.string.detail_btn_play)
+                    } else if (offlineUnavailable) {
+                        stringResource(Res.string.player_next_episode_not_downloaded_badge)
                     } else {
                         stringResource(Res.string.player_next_episode_unaired)
                     },

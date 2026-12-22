@@ -415,6 +415,7 @@
     <string name="compose_catalog_subtitle_simkl_library">قائمة مشاهدة Simkl</string>
     <string name="compose_nav_home">الرئيسية</string>
     <string name="compose_nav_library">المكتبة</string>
+    <string name="compose_nav_downloads">التنزيلات</string>
     <string name="compose_nav_profile">ملفي</string>
     <string name="compose_nav_search">بحث</string>
     <string name="compose_player_audio_tracks">المسارات الصوتية</string>
@@ -638,6 +639,16 @@
     <string name="downloads_status_downloading">جارٍ التنزيل • %1$s</string>
     <string name="downloads_status_failed">فشل</string>
     <string name="downloads_status_paused">متوقف مؤقتًا • %1$s</string>
+    <string name="downloads_max_concurrent_title">عدد الحلقات التي تتحمّل معًا</string>
+    <string name="downloads_max_concurrent_description">اختر عدد الحلقات التي تتحمّل في الوقت نفسه، والباقي ينتظر دوره.</string>
+    <plurals name="downloads_count">
+        <item quantity="zero">لا حلقات</item>
+        <item quantity="one">حلقة واحدة</item>
+        <item quantity="two">حلقتان</item>
+        <item quantity="few">%1$d حلقات</item>
+        <item quantity="many">%1$d حلقة</item>
+        <item quantity="other">%1$d حلقة</item>
+    </plurals>
     <string name="episodes_cd_watched">تمت المشاهدة</string>
     <string name="episodes_unavailable">غير متاح</string>
     <string name="episodes_season">الموسم %1$d</string>
@@ -648,6 +659,7 @@
     <string name="hero_mark_watched">تحديد كمشاهد</string>
     <string name="hero_remove_from_library">إزالة من المكتبة</string>
     <string name="home_view_all">عرض الكل</string>
+    <string name="home_upcoming_episodes_title">حلقات جاية</string>
     <string name="play_manually">تشغيل يدوي</string>
     <string name="poster_logo_content_description">شعار %1$s</string>
     <string name="settings_account">الحساب</string>
@@ -1442,6 +1454,8 @@
     <string name="custom_theme_preview_accent">لونك المميز</string>
     <string name="player_next_episode">الحلقة التالية</string>
     <string name="player_next_episode_finding_source">جارٍ البحث عن مصدر…</string>
+    <string name="player_next_episode_not_downloaded_badge">غير محمّلة</string>
+    <string name="player_next_episode_not_downloaded_message">الحلقة التالية غير محمّلة — حمّلها أولًا أو اتصل بالإنترنت</string>
     <string name="player_next_episode_playing_via_countdown">سيبدأ التشغيل عبر %1$s خلال %2$d ث…</string>
     <string name="player_next_episode_thumbnail">الصورة المصغرة للحلقة التالية</string>
     <string name="player_next_episode_unaired">لم يعرض بعد</string>

@@ -6,6 +6,7 @@ import com.nuvio.app.core.auth.AuthState
 import com.nuvio.app.core.time.EpisodeReleaseDatePlatform
 import com.nuvio.app.core.time.parseEpisodeReleaseEpochMs
 import com.nuvio.app.features.library.LibraryRepository
+import com.nuvio.app.features.home.HomeRepository
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.watched.WatchedRepository
 import com.nuvio.app.features.watchprogress.ContinueWatchingEnrichmentCache
@@ -65,6 +66,10 @@ object CalendarRepository {
     private data class Loaded(val profileId: Int, val snapshot: CalendarSnapshot)
     private data class SyncScope(val profileId: Int, val account: Boolean)
     private data class PendingRefresh(val all: Boolean = false, val ids: Set<String> = emptySet())
+    private data class ExtraTargets(
+        val premieres: List<CalendarTarget>,
+        val discovery: List<CalendarTarget>,
+    )
 
     private val log = Logger.withTag("Calendar")
     private val json = Json {
@@ -122,6 +127,13 @@ object CalendarRepository {
     }.distinctUntilChanged()
         .shareIn(scope, SharingStarted.WhileSubscribed(TARGETS_SHARE_TIMEOUT_MS), replay = 1)
 
+    private val discoveryTargets: Flow<List<CalendarTarget>> = HomeRepository.uiState
+        .map { state ->
+            calendarDiscoveryTargets(state.sections.flatMap { section -> section.items })
+        }
+        .distinctUntilChanged()
+        .shareIn(scope, SharingStarted.WhileSubscribed(TARGETS_SHARE_TIMEOUT_MS), replay = 1)
+
     private val snapshots: Flow<CalendarSnapshot> = syncScope.flatMapLatest { current ->
         flow {
             ensureLoaded(current.profileId)
@@ -155,9 +167,11 @@ object CalendarRepository {
         LibraryRepository.uiState.map { it.items }.distinctUntilChanged(),
         WatchProgressRepository.uiState.map { it.entries }.distinctUntilChanged(),
         WatchedRepository.uiState.map { it.items }.distinctUntilChanged(),
-        premiereTargets,
+        combine(premiereTargets, discoveryTargets) { premieres, discovery ->
+            ExtraTargets(premieres = premieres, discovery = discovery)
+        },
         upcomingIds,
-    ) { library, progress, watched, premieres, upcoming ->
+    ) { library, progress, watched, extras, upcoming ->
         val siblings = WatchProgressRepository.showIdSiblings()
         val followed = calendarTargets(
             library,
@@ -169,9 +183,16 @@ object CalendarRepository {
             upcoming,
         )
         val followedIds = followed.flatMapTo(HashSet()) { siblings.validSiblingIds(it.contentId) }
-        followed + premieres.filter { premiere ->
+        val premieresToAdd = extras.premieres.filter { premiere ->
             siblings.validSiblingIds(premiere.contentId).none { it in followedIds }
         }
+        val followedOrPremiereIds = followedIds + premieresToAdd.flatMapTo(HashSet()) {
+            siblings.validSiblingIds(it.contentId)
+        }
+        val discoveryToAdd = extras.discovery.filter { target ->
+            siblings.validSiblingIds(target.contentId).none { it in followedOrPremiereIds }
+        }
+        followed + premieresToAdd + discoveryToAdd
     }.distinctUntilChanged()
         .shareIn(scope, SharingStarted.WhileSubscribed(TARGETS_SHARE_TIMEOUT_MS), replay = 1)
 

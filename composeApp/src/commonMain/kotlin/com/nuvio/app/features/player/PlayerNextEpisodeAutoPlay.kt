@@ -78,6 +78,7 @@ internal fun PlayerScreenRuntime.cancelNextEpisodeAutoPlay() {
     nextEpisodeAutoPlaySearching = false
     nextEpisodeAutoPlaySourceName = null
     nextEpisodeAutoPlayCountdown = null
+    nextEpisodeOfflineUnavailable = false
 }
 
 internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
@@ -97,10 +98,20 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
     onSourceNameChanged: (String?) -> Unit,
     onCountdownChanged: (Int?) -> Unit,
     onNextEpisodeCardVisibleChanged: (Boolean) -> Unit,
+    onOfflineUnavailableChanged: (Boolean) -> Unit,
 ): Job? {
-    val nextVideoId = nextEpisodeInfo?.videoId ?: return null
-    val nextVideo = allEpisodes.firstOrNull { video -> video.id == nextVideoId } ?: return null
-    if (nextEpisodeInfo.hasAired != true) return null
+    val nextVideoId = nextEpisodeInfo?.videoId ?: run {
+        onOfflineUnavailableChanged(false)
+        return null
+    }
+    val nextVideo = allEpisodes.firstOrNull { video -> video.id == nextVideoId } ?: run {
+        onOfflineUnavailableChanged(false)
+        return null
+    }
+    if (nextEpisodeInfo.hasAired != true) {
+        onOfflineUnavailableChanged(false)
+        return null
+    }
 
     val downloadedNextEpisode = DownloadsRepository.findPlayableDownload(
         parentMetaId = parentMetaId,
@@ -109,12 +120,18 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
         videoId = nextVideo.id,
     )
     if (downloadedNextEpisode != null) {
+        onOfflineUnavailableChanged(false)
         onDownloadedEpisodeSelected(downloadedNextEpisode, nextVideo)
         return null
     }
 
     // Offline: the auto-play fan-out is a network search, so skip it entirely.
-    if (isNetworkOffline()) return null
+    if (isNetworkOffline()) {
+        onOfflineUnavailableChanged(true)
+        onNextEpisodeCardVisibleChanged(true)
+        return null
+    }
+    onOfflineUnavailableChanged(false)
 
     previousJob?.cancel()
     onSearchingChanged(true)

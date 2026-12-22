@@ -57,6 +57,25 @@ class DownloadQueuePolicyTest {
         assertTrue(DownloadQueuePolicy(1, 1, 1, true).canStart(null, emptyList()))
     }
 
+    @Test fun `single total setting is the effective cap for every download`() {
+        val policy = DownloadQueuePolicy.fromLimits(
+            limits = mapOf(
+                DownloadConcurrencyLimit.TotalDownloads to 4,
+                DownloadConcurrencyLimit.EpisodesPerShow to 1,
+                DownloadConcurrencyLimit.ConcurrentShows to 1,
+            ),
+            isNetworkAllowed = true,
+        )
+        val running = listOf(
+            item("one", DownloadStatus.Downloading, show = "show"),
+            item("two", DownloadStatus.Downloading, show = "other"),
+        )
+
+        assertTrue(policy.canStart("show", running))
+        assertEquals(4, policy.maxEpisodesPerShow)
+        assertEquals(4, policy.maxShows)
+    }
+
     @Test fun `next queued is oldest eligible and skips blocked item`() {
         val items = listOf(
             item("blocked", createdAt = 1, show = "blocked"),

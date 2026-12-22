@@ -46,6 +46,8 @@ import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.servers.ServerRepository
 import com.nuvio.app.features.addons.firstEnabledManifestError
 import com.nuvio.app.features.calendar.CalendarRepository
+import com.nuvio.app.features.calendar.CalendarEntry
+import com.nuvio.app.features.calendar.homeUpcomingEntries
 import com.nuvio.app.features.cloud.CloudLibraryContentType
 import com.nuvio.app.features.cloud.CloudLibraryRepository
 import com.nuvio.app.features.cloud.CloudLibraryUiState
@@ -107,6 +109,7 @@ import com.nuvio.app.features.watching.domain.isReleasedBy
 import com.nuvio.app.features.collection.CollectionRepository
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.home.components.HomeCollectionRowSection
+import com.nuvio.app.features.home.components.HomeUpcomingEpisodesSection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -137,6 +140,7 @@ fun HomeScreen(
     onPosterLongClick: ((MetaPreview) -> Unit)? = null,
     onContinueWatchingClick: ((ContinueWatchingItem) -> Unit)? = null,
     onContinueWatchingLongPress: ((ContinueWatchingItem) -> Unit)? = null,
+    onUpcomingEpisodeClick: ((CalendarEntry) -> Unit)? = null,
     continueWatchingDisintegrationRequest: DisintegrationRequest<String>? = null,
     onFolderClick: ((collectionId: String, folderId: String) -> Unit)? = null,
     onInitialContentRendered: (() -> Unit)? = null,
@@ -592,6 +596,16 @@ fun HomeScreen(
         if (!active) return@ScreenActivityEffect
         delay(PREMIERE_REFRESH_DELAY_MS)
         CalendarRepository.premiereRefreshIds.collect { ids -> CalendarRepository.refresh(ids) }
+    }
+    val calendarUiState by remember {
+        CalendarRepository.ensureSourcesLoaded()
+        CalendarRepository.uiState
+    }.collectAsStateWithLifecycle()
+    LaunchedEffect(activeProfileId) {
+        CalendarRepository.refreshOnTargetChanges()
+    }
+    val homeUpcomingEntries = remember(calendarUiState.days, calendarUiState.today) {
+        calendarUiState.homeUpcomingEntries()
     }
 
     val cwPosterPattern by remember {
@@ -1323,6 +1337,21 @@ fun HomeScreen(
                         disintegrationRequest = continueWatchingDisintegrationRequest,
                         )
 
+                        if (homeUpcomingEntries.isNotEmpty()) {
+                            item(
+                                key = HOME_UPCOMING_EPISODES_SECTION_KEY,
+                                contentType = HOME_UPCOMING_EPISODES_ROW_CONTENT_TYPE,
+                            ) {
+                                HomeUpcomingEpisodesSection(
+                                    entries = homeUpcomingEntries,
+                                    todayIso = CurrentDateProvider.todayIsoDate(),
+                                    sectionPadding = homeSectionPadding,
+                                    modifier = Modifier.padding(bottom = 12.dp),
+                                    onEntryClick = { entry -> onUpcomingEpisodeClick?.invoke(entry) },
+                                )
+                            }
+                        }
+
                         keyedEnabledHomeItems.forEach { keyedSettingsItem ->
                             val settingsItem = keyedSettingsItem.value
                             if (settingsItem.isCollection) {
@@ -1426,9 +1455,11 @@ private fun LazyListScope.homeContinueWatchingSections(
 private const val HOME_CATALOG_PREVIEW_LIMIT = 18
 private const val HOME_CONTINUE_WATCHING_SECTION_KEY = "home_continue_watching"
 private const val HOME_UPCOMING_SECTION_KEY = "home_upcoming"
+private const val HOME_UPCOMING_EPISODES_SECTION_KEY = "home_upcoming_episodes"
 
 private const val HOME_CATALOG_ROW_CONTENT_TYPE = "home_catalog_row"
 private const val HOME_COLLECTION_ROW_CONTENT_TYPE = "home_collection_row"
+private const val HOME_UPCOMING_EPISODES_ROW_CONTENT_TYPE = "home_upcoming_episodes_row"
 private const val HOME_CONTINUE_WATCHING_ROW_CONTENT_TYPE = "home_continue_watching_row"
 private const val HOME_SKELETON_ROW_CONTENT_TYPE = "home_skeleton_row"
 internal const val HomeContinueWatchingMaxRecentProgressItems = 300

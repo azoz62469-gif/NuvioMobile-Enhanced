@@ -1,6 +1,7 @@
 package com.nuvio.app.features.calendar
 
 import com.nuvio.app.features.library.LibraryItem
+import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.mdblist.MDBLIST_DYNAMIC_LIST_KEY_PREFIX
 import com.nuvio.app.features.mdblist.MDBLIST_EXTERNAL_LIST_KEY_PREFIX
 import com.nuvio.app.features.mdblist.MDBLIST_LIKED_LIST_KEY_PREFIX
@@ -12,6 +13,7 @@ import com.nuvio.app.features.watched.WatchedItem
 import com.nuvio.app.features.watchprogress.WatchProgressEntry
 
 internal const val CALENDAR_MAX_TARGETS = 150
+internal const val CALENDAR_DISCOVERY_TARGET_LIMIT = 24
 internal const val CALENDAR_RECENT_PROGRESS_MS = 90L * CALENDAR_DAY_MS
 private const val AMBIGUOUS_SIBLING = "__ambiguous__"
 private val VIDEO_SERIES_NAMESPACES = setOf("kitsu", "mal", "anilist", "anidb", "tmdb", "tvdb", "trakt", "simkl")
@@ -96,6 +98,30 @@ internal fun Map<String, Set<String>>.validSiblingIds(id: String): Set<String> {
     if (AMBIGUOUS_SIBLING in known) return setOf(id)
     return known.filterTo(HashSet()) { sibling -> this[sibling]?.contains(AMBIGUOUS_SIBLING) != true } + id
 }
+
+/** Series from the visible Home catalogs that are not already followed by this profile. */
+internal fun calendarDiscoveryTargets(
+    items: List<MetaPreview>,
+    limit: Int = CALENDAR_DISCOVERY_TARGET_LIMIT,
+): List<CalendarTarget> = items.asSequence()
+    .filter { item ->
+        isSeriesLibraryType(item.type) &&
+            item.id.isNotBlank() &&
+            !ServerItemRef.isServerId(item.id)
+    }
+    .distinctBy { it.id }
+    .take(limit)
+    .map { item ->
+        CalendarTarget(
+            contentId = item.id,
+            contentType = item.type,
+            name = item.name,
+            poster = item.poster,
+            background = item.banner,
+            logo = item.logo,
+        )
+    }
+    .toList()
 
 internal fun videoSeriesId(videoId: String): String? {
     val first = videoId.indexOf(':')

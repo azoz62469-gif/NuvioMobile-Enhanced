@@ -32,13 +32,23 @@ internal data class DownloadQueuePolicy(
             .thenBy { it.episodeNumber ?: 0 }
             .thenBy { it.id }
 
+        internal fun fromLimits(
+            limits: Map<DownloadConcurrencyLimit, Int>,
+            isNetworkAllowed: Boolean,
+        ): DownloadQueuePolicy {
+            val total = limits.getValue(DownloadConcurrencyLimit.TotalDownloads)
+            return DownloadQueuePolicy(
+                maxDownloads = total,
+                maxEpisodesPerShow = total,
+                maxShows = total,
+                isNetworkAllowed = isNetworkAllowed,
+            )
+        }
+
         fun current(): DownloadQueuePolicy {
             DownloadsSettingsRepository.ensureLoaded()
-            val limits = DownloadsSettingsRepository.concurrencyLimits.value
-            return DownloadQueuePolicy(
-                maxDownloads = limits.getValue(DownloadConcurrencyLimit.TotalDownloads),
-                maxEpisodesPerShow = limits.getValue(DownloadConcurrencyLimit.EpisodesPerShow),
-                maxShows = limits.getValue(DownloadConcurrencyLimit.ConcurrentShows),
+            return fromLimits(
+                limits = DownloadsSettingsRepository.concurrencyLimits.value,
                 isNetworkAllowed = isDownloadNetworkAllowed(),
             )
         }
