@@ -1085,7 +1085,7 @@
     <string name="settings_playback_introdb_api_key_description">أدخل مفتاح API الخاص بـ IntroDB لإرسال التوقيتات. مطلوب للإرسال.</string>
     <string name="settings_playback_anime_skip_description">البحث أيضًا في AnimeSkip عن توقيتات التخطي (يتطلب معرّف عميل).</string>
     <string name="settings_playback_auto_play_next_episode">تشغيل الحلقة التالية تلقائياً</string>
-    <string name="settings_playback_auto_play_next_episode_description">بدء الحلقة التالية تلقائيًا عند ظهور التنبيه — للمسلسلات التركية فقط.</string>
+    <string name="settings_playback_auto_play_next_episode_description">بدء الحلقة التالية تلقائيًا عند ظهور التنبيه.</string>
     <string name="settings_playback_auto_play_next_episode_fallback">البديل عند فشل مجموعة المشاهدة المتتابعة</string>
     <string name="settings_playback_auto_play_next_episode_fallback_description">تحديد أول بث متاح تلقائيًا إذا لم يُعثر على مجموعة المشاهدة المتتالية. عند الإيقاف، يُعرض منتقي البث بدلًا من ذلك.</string>
     <string name="settings_playback_decoder_device_only">فك التشفير عبر الجهاز</string>
@@ -1145,7 +1145,7 @@
     <string name="settings_playback_reuse_binge_group">حفظ مجموعة المشاهدة المتتالية</string>
     <string name="settings_playback_reuse_binge_group_description">حفظ واستخدام آخر مجموعة مشاهدة تلقائية في جميع الواجهات وصفحات النظام (متابعة المشاهدة، التفاصيل، إلخ).</string>
     <string name="settings_playback_preload_next_episode">تحميل مصادر الحلقة التالية مسبقًا</string>
-    <string name="settings_playback_preload_next_episode_description">بدء البحث عن المصادر في الخلفية قبل ظهور زر الحلقة التالية — للمسلسلات التركية فقط.</string>
+    <string name="settings_playback_preload_next_episode_description">بدء البحث عن المصادر في الخلفية قبل ظهور زر الحلقة التالية.</string>
     <string name="settings_playback_preferred_audio_language">لغة الصوت المفضلة</string>
     <string name="settings_playback_preferred_subtitle_language">اللغة المفضلة</string>
     <string name="settings_playback_presets">إعدادات مسبقة</string>
@@ -1464,6 +1464,9 @@
     <string name="player_next_episode_playing_via_countdown">سيبدأ التشغيل عبر %1$s خلال %2$d ث…</string>
     <string name="player_next_episode_thumbnail">الصورة المصغرة للحلقة التالية</string>
     <string name="player_next_episode_unaired">لم يعرض بعد</string>
+    <string name="player_ended_download_title">انتهت الحلقة</string>
+    <string name="player_ended_download_message">هذه الحلقة محمّلة على الجهاز. هل تريد حذفها؟</string>
+    <string name="player_ended_download_delete_and_next">حذف وتشغيل التالي</string>
     <string name="player_skip">تخطي</string>
     <string name="player_skip_intro">تخطي المقدمة</string>
     <string name="player_skip_outro">تخطي النهاية</string>

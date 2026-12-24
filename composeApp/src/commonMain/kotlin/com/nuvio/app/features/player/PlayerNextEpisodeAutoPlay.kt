@@ -11,7 +11,6 @@ import com.nuvio.app.features.debrid.DebridSettingsRepository
 import com.nuvio.app.features.debrid.DirectDebridPlayableResult
 import com.nuvio.app.features.debrid.DirectDebridPlaybackResolver
 import com.nuvio.app.features.debrid.toastMessage
-import com.nuvio.app.features.details.MetaDetailsRepository
 import com.nuvio.app.features.details.MetaVideo
 import com.nuvio.app.features.downloads.DownloadItem
 import com.nuvio.app.features.downloads.DownloadsRepository
@@ -21,9 +20,6 @@ import com.nuvio.app.features.streams.StreamAutoPlayMode
 import com.nuvio.app.features.streams.StreamAutoPlaySelector
 import com.nuvio.app.features.streams.StreamAutoPlaySource
 import com.nuvio.app.features.streams.StreamItem
-import com.nuvio.app.features.streams.allowsTurkishSeriesAutomation
-import com.nuvio.app.features.streams.forEpisode
-import com.nuvio.app.features.streams.toStreamReleaseContext
 import com.nuvio.app.features.usenet.UsenetPlayback
 import com.nuvio.app.features.watching.domain.isShortPlaceholderDuration
 import kotlinx.coroutines.CompletableDeferred
@@ -34,21 +30,13 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-internal fun PlayerScreenRuntime.isTurkishSeriesPlayback(): Boolean {
-    if (!parentMetaType.equals("series", ignoreCase = true)) return false
-    val meta = MetaDetailsRepository.peek(parentMetaType, parentMetaId)
-    if (meta != null) return meta.toStreamReleaseContext().isTurkishSeries
-    return contentLanguage == "tr"
-}
-
 internal fun PlayerScreenRuntime.isAtNextEpisodeThreshold(): Boolean {
     if (playbackSnapshotKey != activePlaybackKey || playbackSnapshot.isLoading ||
         !initialSeekApplied || isScrubbingTimeline || errorMessage != null ||
         isShortPlaceholderDuration(playbackSnapshot.durationMs)
     ) return false
     // Preload: trigger source fetch before the button appears
-    if (isTurkishSeriesPlayback() && playerSettingsUiState.preloadNextEpisodeSources &&
-        !DownloadsSettingsRepository.smartDownloads.value.autoDownloadNext &&
+    if (playerSettingsUiState.preloadNextEpisodeSources && !DownloadsSettingsRepository.smartDownloads.value.autoDownloadNext &&
         !nextEpisodePreloadTriggered && nextEpisodeInfo != null && !isNetworkOffline()
     ) {
         val preloadLeadMs = maxOf(playerSettingsUiState.streamAutoPlayTimeoutSeconds.toLong() * 1_000L, 10_000L)
@@ -124,10 +112,6 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
         onOfflineUnavailableChanged(false)
         return null
     }
-    val releaseContext = MetaDetailsRepository.peek(parentMetaType, parentMetaId)
-        ?.toStreamReleaseContext()
-        ?.forEpisode(nextVideo.season, nextVideo.episode)
-    val allowAutoPlay = releaseContext.allowsTurkishSeriesAutomation()
 
     val downloadedNextEpisode = DownloadsRepository.findPlayableDownload(
         parentMetaId = parentMetaId,
@@ -148,13 +132,6 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
         return null
     }
     onOfflineUnavailableChanged(false)
-    if (!allowAutoPlay) {
-        previousJob?.cancel()
-        onSearchingChanged(false)
-        onNextEpisodeCardVisibleChanged(false)
-        onManualSelectionRequired(nextVideo)
-        return null
-    }
 
     previousJob?.cancel()
     onSearchingChanged(true)
@@ -271,7 +248,6 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
                     debridEnabled = debridSettings.canResolvePlayableLinks,
                     isEpisode = true,
                     preferredBingeGroup = currentStreamBingeGroup,
-                    releaseContext = releaseContext,
                 ).ranked.firstOrNull()?.stream
             } else StreamAutoPlaySelector.selectAutoPlayStream(
                 streams = streams,
@@ -286,7 +262,6 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
                 bingeGroupOnly = bingeGroupOnlyManualMode,
                 debridEnabled = debridSettings.canResolvePlayableLinks,
                 activeResolverProviderId = debridSettings.activeResolverProviderId,
-                releaseContext = releaseContext,
             )
 
         fun tryBingeGroupOnly(streams: List<StreamItem>): StreamItem? {
@@ -304,7 +279,6 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
                 bingeGroupOnly = true,
                 debridEnabled = debridSettings.canResolvePlayableLinks,
                 activeResolverProviderId = debridSettings.activeResolverProviderId,
-                releaseContext = releaseContext,
             )
         }
 
@@ -416,7 +390,6 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
                         failedAddonId = failed.addonId,
                         failedInfoHash = failed.p2pInfoHash,
                         isEpisode = true,
-                        releaseContext = releaseContext,
                     )
                 },
             )
@@ -452,7 +425,6 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
 }
 
 internal fun PlayerScreenRuntime.preloadNextEpisodeSources() {
-    if (!isTurkishSeriesPlayback()) return
     if (nextEpisodePreloadTriggered) return
     if (DownloadsSettingsRepository.smartDownloads.value.autoDownloadNext) return
     val nextEp = nextEpisodeInfo ?: return

@@ -163,7 +163,6 @@ import com.nuvio.app.features.shuffle.shufflePrimaryAction
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.streams.rememberPlaybackAvailability
 import com.nuvio.app.features.streams.StreamAutoPlayPolicy
-import com.nuvio.app.features.streams.toStreamReleaseContext
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import com.nuvio.app.features.trakt.TraktAuthRepository
 import com.nuvio.app.features.trakt.TraktCommentReview
@@ -970,9 +969,7 @@ fun MetaDetailsScreen(
                     null
                 }
                 val manualPlayHandler = onPlayManually
-                val showManualPlayOption = manualPlayHandler != null &&
-                    StreamAutoPlayPolicy.isEffectivelyEnabled(playerSettingsUiState) &&
-                    meta.toStreamReleaseContext().isTurkishSeries
+                val showManualPlayOption = manualPlayHandler != null && StreamAutoPlayPolicy.isEffectivelyEnabled(playerSettingsUiState)
                 val onPrimaryPlayLongClick: (() -> Unit)? = manualPlayHandler
                     ?.takeIf { !shufflePoolEmpty && showManualPlayOption && playbackAvailability.canStream(meta.type, primaryVideoId) }
                     ?.let { manualPlay ->
@@ -2030,7 +2027,6 @@ fun MetaDetailsScreen(
                     if (
                         onPlayManually != null &&
                         StreamAutoPlayPolicy.isEffectivelyEnabled(playerSettingsUiState) &&
-                        meta.toStreamReleaseContext().isTurkishSeries &&
                         playbackAvailability.canStream(meta.type, selectedEpisode.id)
                     ) {
                         add(

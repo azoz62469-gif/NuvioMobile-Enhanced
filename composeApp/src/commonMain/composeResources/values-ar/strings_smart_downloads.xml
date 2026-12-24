@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="smart_downloads_title">التنزيلات الذكية</string>
-    <string name="smart_downloads_description">إدارة حلقات المسلسلات التركية التي تشاهدها وتنزيلها تلقائيًا.</string>
+    <string name="smart_downloads_description">إدارة حلقات المسلسلات التي تشاهدها وتنزيلها تلقائيًا.</string>
     <string name="smart_downloads_auto_delete_title">حذف الحلقات المشاهدة تلقائيًا</string>
     <string name="smart_downloads_auto_delete_description">حذف الحلقات المنزّلة بعد إكمال مشاهدتها ومغادرة المشغّل.</string>
     <string name="smart_downloads_auto_next_title">تنزيل الحلقة التالية تلقائيًا</string>

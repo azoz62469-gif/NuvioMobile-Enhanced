@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.NuvioStatusModal
 import com.nuvio.app.features.details.MetaDetailsRepository
+import com.nuvio.app.features.downloads.DownloadsRepository
 import com.nuvio.app.core.ui.LocalFold
 import com.nuvio.app.features.p2p.P2pStreamingState
 import com.nuvio.app.features.party.PartyRepository
@@ -1379,6 +1380,26 @@ private fun PlayerScreenRuntime.RenderPlayerModals() {
         mediaInfoJson = snapshotMediaInfoJson,
         onStreamInfoModalDismissed = { showStreamInfoModal = false },
     )
+
+    val endedDownloadId = endedDownloadPromptDownloadId
+    if (endedDownloadId != null) {
+        PlayerEndedDownloadDialog(
+            canPlayNext = nextEpisodeInfo?.hasAired == true,
+            onDeleteAndPlayNext = {
+                DownloadsRepository.cancelDownload(endedDownloadId)
+                endedDownloadPromptDownloadId = null
+                nextEpisodeCardDismissed = false
+                playNextEpisode(automatic = false)
+            },
+            onDeleteOnly = {
+                DownloadsRepository.cancelDownload(endedDownloadId)
+                endedDownloadPromptDownloadId = null
+            },
+            onDismiss = {
+                endedDownloadPromptDownloadId = null
+            },
+        )
+    }
 
     if (showUserRatingSheet) {
         currentUserRatingTarget()?.let { target ->

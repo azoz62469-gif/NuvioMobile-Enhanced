@@ -11,9 +11,7 @@ import com.nuvio.app.features.details.seasonSortKey
 import com.nuvio.app.features.streams.StreamItem
 import com.nuvio.app.features.streams.StreamSourceLoader
 import com.nuvio.app.features.streams.StreamSourcePrefillSelector
-import com.nuvio.app.features.streams.forEpisode
 import com.nuvio.app.features.streams.runCatchingUnlessCancelled
-import com.nuvio.app.features.streams.toStreamReleaseContext
 import com.nuvio.app.features.watched.releasedEpisodesForSeason
 import com.nuvio.app.features.watchprogress.CurrentDateProvider
 import com.nuvio.app.features.watchprogress.buildPlaybackVideoId
@@ -409,9 +407,6 @@ object BatchDownloadCoordinator {
                                 streams = streams,
                                 preferredResolution = preferredResolution,
                                 isEpisode = !target.isSingleTitle,
-                                releaseContext = plan.meta
-                                    .toStreamReleaseContext()
-                                    .forEpisode(target.season, target.episode),
                             )
 
                             updateEpisode(plan.meta.id, season, episode) { item ->

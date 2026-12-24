@@ -44,8 +44,6 @@ data class StoredDownloadedCastMeta(
 data class StoredOfflineMeta(
     val showId: String,
     val title: String,
-    val originalTitle: String? = null,
-    val language: String? = null,
     val type: String = "series",
     val poster: String? = null,
     val background: String? = null,
@@ -88,8 +86,6 @@ internal class OfflineMetadataStore {
         val updated = StoredOfflineMeta(
             showId = meta.id,
             title = meta.name.boundedTitle(),
-            originalTitle = meta.originalTitle ?: existing?.originalTitle,
-            language = meta.language ?: existing?.language,
             type = meta.type,
             poster = meta.poster ?: existing?.poster,
             background = meta.background ?: existing?.background,
@@ -314,8 +310,6 @@ fun StoredOfflineMeta.toMetaDetails(showDownloads: List<DownloadItem>): MetaDeta
         id = showId,
         type = type,
         name = title,
-        originalTitle = originalTitle,
-        language = language,
         poster = poster,
         background = background,
         logo = logo,

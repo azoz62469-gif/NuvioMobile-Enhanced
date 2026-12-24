@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="smart_downloads_title">Smart Downloads</string>
-    <string name="smart_downloads_description">Automatically manage downloaded episodes of Turkish series you watch.</string>
+    <string name="smart_downloads_description">Automatically manage downloaded episodes of the shows you watch.</string>
     <string name="smart_downloads_auto_delete_title">Auto-delete watched episodes</string>
     <string name="smart_downloads_auto_delete_description">Delete downloaded episodes after you finish watching them and leave the player.</string>
     <string name="smart_downloads_auto_next_title">Auto-download next episode</string>

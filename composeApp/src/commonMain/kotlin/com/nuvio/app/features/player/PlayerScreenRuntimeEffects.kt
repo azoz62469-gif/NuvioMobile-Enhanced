@@ -21,7 +21,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.nuvio.app.features.addons.AddonPlayerAction
 import com.nuvio.app.features.details.MetaDetailsRepository
+import com.nuvio.app.features.downloads.DownloadsRepository
 import com.nuvio.app.features.downloads.SmartDownloadsManager
+import com.nuvio.app.features.downloads.findCompletedDownloadInMemory
 import com.nuvio.app.features.p2p.P2pSettingsRepository
 import com.nuvio.app.features.p2p.P2pStreamRequest
 import com.nuvio.app.features.p2p.P2pStreamingEngine
@@ -672,17 +674,6 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
             else EpisodeShuffleRepository.readProfile(profileId)
         profile.settings(parentMetaId, parentMetaType)
     }
-    val allowNextEpisodeAutoPlay = remember(
-        parentMetaId,
-        parentMetaType,
-        playerMeta?.language,
-        playerMeta?.country,
-        contentLanguage,
-    ) {
-        isTurkishSeriesPlayback()
-    }
-    val autoPlayNextEpisodeEnabled =
-        playerSettingsUiState.streamAutoPlayNextEpisodeEnabled && allowNextEpisodeAutoPlay
 
     LaunchedEffect(
         activeVideoId,
@@ -930,9 +921,39 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         } else null
     }
 
-    LaunchedEffect(playbackSnapshot.isEnded, autoPlayNextEpisodeEnabled) {
+    LaunchedEffect(
+        playbackSnapshot.isEnded,
+        activeVideoId,
+        activeSourceUrl,
+        nextEpisodeAutoPlaySearching,
+        nextEpisodeAutoPlayCountdown,
+    ) {
+        if (!playbackSnapshot.isEnded || !isSeries) {
+            endedDownloadPromptDownloadId = null
+            return@LaunchedEffect
+        }
+        if (nextEpisodeAutoPlaySearching || nextEpisodeAutoPlayCountdown != null) return@LaunchedEffect
+        val videoId = activeVideoId ?: return@LaunchedEffect
+        val season = activeSeasonNumber ?: return@LaunchedEffect
+        val episode = activeEpisodeNumber ?: return@LaunchedEffect
+        val key = "$videoId|$activeSourceUrl"
+        if (endedDownloadPromptHandledKey == key) return@LaunchedEffect
+        DownloadsRepository.ensureLoaded()
+        val download = findCompletedDownloadInMemory(
+            items = DownloadsRepository.uiState.value.items,
+            sourceUrl = activeSourceUrl,
+            parentMetaId = parentMetaId,
+            season = season,
+            episode = episode,
+            videoId = videoId,
+        ) ?: return@LaunchedEffect
+        endedDownloadPromptHandledKey = key
+        endedDownloadPromptDownloadId = download.id
+    }
+
+    LaunchedEffect(playbackSnapshot.isEnded) {
         if (playbackSnapshot.isEnded && nextEpisodeCardDismissed &&
-            autoPlayNextEpisodeEnabled &&
+            playerSettingsUiState.streamAutoPlayNextEpisodeEnabled &&
             nextEpisodeInfo?.hasAired == true
         ) {
             nextEpisodeCardDismissed = false
@@ -951,19 +972,20 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         playerSettingsUiState.nextEpisodeThresholdMode,
         playerSettingsUiState.nextEpisodeThresholdPercent,
         playerSettingsUiState.nextEpisodeThresholdMinutesBeforeEnd,
-        autoPlayNextEpisodeEnabled,
+        playerSettingsUiState.streamAutoPlayNextEpisodeEnabled,
         nextEpisodeCardDismissed,
+        endedDownloadPromptDownloadId,
     ) {
         val shouldShow = nextEpisodeInfo != null && !nextEpisodeCardDismissed && !playbackSnapshot.discExtraPlaying &&
             isAtNextEpisodeThreshold()
         if (nextEpisodeAutoPlayAutomatic &&
-            (!shouldShow || !autoPlayNextEpisodeEnabled)
+            (!shouldShow || !playerSettingsUiState.streamAutoPlayNextEpisodeEnabled)
         ) {
             cancelNextEpisodeAutoPlay()
         }
         if (shouldShow && !showNextEpisodeCard) {
             showNextEpisodeCard = true
-            val autoPlayNextEpisode = autoPlayNextEpisodeEnabled
+            val autoPlayNextEpisode = playerSettingsUiState.streamAutoPlayNextEpisodeEnabled
             val nextEpisodeHasAired = nextEpisodeInfo?.hasAired == true
             when {
                 // Only the party host advances episodes, so guests get neither autoplay nor the prompt.
@@ -975,7 +997,8 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
                     consecutiveAutoPlayCount = consecutiveAutoPlayCount,
                     threshold = playerSettingsUiState.stillWatchingEpisodeThreshold,
                 ) -> enterStillWatchingPrompt()
-                autoPlayNextEpisode && nextEpisodeHasAired -> playNextEpisode(automatic = true)
+                autoPlayNextEpisode && nextEpisodeHasAired && endedDownloadPromptDownloadId == null ->
+                    playNextEpisode(automatic = true)
             }
         } else if (!shouldShow && (stillWatchingCountdown == null || nextEpisodeInfo == null)) {
             showNextEpisodeCard = false

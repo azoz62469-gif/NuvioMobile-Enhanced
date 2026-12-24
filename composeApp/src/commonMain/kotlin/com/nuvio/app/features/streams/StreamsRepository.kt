@@ -109,9 +109,6 @@ object StreamsRepository {
             episode = episode,
             manualSelection = manualSelection,
         )
-        val releaseContext = runCatching {
-            MetaDetailsRepository.peek(type, parentMetaId ?: videoId)?.toStreamReleaseContext()
-        }.getOrNull().forEpisode(season, episode)
         val requestKey = "$requestToken::pluginsGrouped=${pluginUiState.groupStreamsByRepository}"
         val currentState = _uiState.value
         if (
@@ -129,10 +126,7 @@ object StreamsRepository {
         activeJob?.cancel()
         deferredBadges?.cancel()
         deferredBadges = null
-        _uiState.value = StreamsUiState(
-            requestToken = requestToken,
-            releaseContext = releaseContext,
-        )
+        _uiState.value = StreamsUiState(requestToken = requestToken)
 
         PlayerSettingsRepository.ensureLoaded()
         val playerSettings = PlayerSettingsRepository.uiState.value
@@ -145,16 +139,12 @@ object StreamsRepository {
         )
         val autoPlayMode = playerSettings.streamAutoPlayMode
         val smartSettings = SmartStreamSettingsRepository.state.value
-        val autoPlayAllowed = type.equals("series", ignoreCase = true) &&
-            releaseContext.allowsTurkishSeriesAutomation()
-        val smartAutoPlay = autoPlayAllowed && !manualSelection && smartSettings.autoPlay
+        val smartAutoPlay = !manualSelection && smartSettings.autoPlay
         val smartDevice = if (smartAutoPlay) currentSmartDeviceProfile() else null
-        val isAutoPlayEnabled = autoPlayAllowed && (
-            smartAutoPlay || (
-                !manualSelection && autoPlayMode != StreamAutoPlayMode.MANUAL &&
-                    !(autoPlayMode == StreamAutoPlayMode.REGEX_MATCH &&
-                        !StreamAutoPlayPolicy.isRegexSelectionConfigured(playerSettings.streamAutoPlayRegex))
-                )
+        val isAutoPlayEnabled = smartAutoPlay || (
+            !manualSelection && autoPlayMode != StreamAutoPlayMode.MANUAL &&
+                !(autoPlayMode == StreamAutoPlayMode.REGEX_MATCH &&
+                    !StreamAutoPlayPolicy.isRegexSelectionConfigured(playerSettings.streamAutoPlayRegex))
             )
 
         // Look up persisted binge group when both settings are enabled
@@ -173,7 +163,7 @@ object StreamsRepository {
 
         // Enable direct auto-play flow if normal auto-play is enabled,
         // OR if we have a persisted binge group in MANUAL mode
-        val bingeGroupDirectFlow = autoPlayAllowed && !manualSelection &&
+        val bingeGroupDirectFlow = !manualSelection &&
             persistedBingeGroup != null &&
             autoPlayMode == StreamAutoPlayMode.MANUAL
         val isDirectAutoPlayFlow = isAutoPlayEnabled || bingeGroupDirectFlow
@@ -181,7 +171,6 @@ object StreamsRepository {
         if (isDirectAutoPlayFlow) {
             _uiState.value = StreamsUiState(
                 requestToken = requestToken,
-                releaseContext = releaseContext,
                 isDirectAutoPlayFlow = true,
                 autoPlayDecided = true,
                 showDirectAutoPlayOverlay = true,
@@ -194,7 +183,6 @@ object StreamsRepository {
             val single = cloudGroup.streams.singleOrNull()
             _uiState.value = StreamsUiState(
                 requestToken = requestToken,
-                releaseContext = releaseContext,
                 groups = listOf(cloudGroup),
                 activeAddonIds = setOf(cloudGroup.addonId),
                 isAnyLoading = false,
@@ -223,7 +211,6 @@ object StreamsRepository {
             val finalGroups = listOfNotNull(downloadedGroup, cloudGroup, presentedGroup)
             _uiState.value = StreamsUiState(
                 requestToken = requestToken,
-                releaseContext = releaseContext,
                 groups = finalGroups,
                 autoPlayDecided = true,
                 activeAddonIds = finalGroups.map { it.addonId }.toSet(),
@@ -253,7 +240,6 @@ object StreamsRepository {
             _uiState.value = if (localGroups.isNotEmpty()) {
                 StreamsUiState(
                     requestToken = requestToken,
-                    releaseContext = releaseContext,
                     groups = localGroups,
                     activeAddonIds = localGroups.map { it.addonId }.toSet(),
                     isAnyLoading = false,
@@ -263,7 +249,6 @@ object StreamsRepository {
                 InAppLogger.warn("Streams/StreamsRepository", logMessage)
                 StreamsUiState(
                     requestToken = requestToken,
-                    releaseContext = releaseContext,
                     isAnyLoading = false,
                     emptyStateReason = reason,
                     autoPlayDecided = true,
@@ -344,7 +329,6 @@ object StreamsRepository {
         val isInitiallyLoading = initialGroups.any { it.isLoading }
         _uiState.value = StreamsUiState(
             requestToken = requestToken,
-            releaseContext = releaseContext,
             groups = initialGroups,
             activeAddonIds = initialGroups.map { it.addonId }.toSet(),
             isAnyLoading = isInitiallyLoading,
@@ -383,7 +367,6 @@ object StreamsRepository {
                     debridEnabled = debridSettings.canResolvePlayableLinks,
                     isEpisode = season != null && episode != null,
                     preferredBingeGroup = persistedBingeGroup,
-                    releaseContext = _uiState.value.releaseContext ?: releaseContext,
                 )
             }
 
@@ -408,8 +391,6 @@ object StreamsRepository {
                     bingeGroupOnly = bingeGroupOnly,
                     debridEnabled = debridSettings.canResolvePlayableLinks,
                     activeResolverProviderId = debridSettings.activeResolverProviderId,
-                    hideNonOriginalReleases = smartSettings.hideNonOriginalReleases,
-                    releaseContext = _uiState.value.releaseContext ?: releaseContext,
                 )
 
             fun settleAutoPlay(evaluation: StreamAutoPlayEvaluation) {

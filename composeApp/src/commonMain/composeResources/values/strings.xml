@@ -1342,7 +1342,7 @@
     <string name="settings_playback_introdb_api_key_description">Enter your IntroDB API key to submit timestamps. Required for submission.</string>
     <string name="settings_playback_anime_skip_description">Also search AnimeSkip for skip timestamps (requires client ID).</string>
     <string name="settings_playback_auto_play_next_episode">Auto-play Next Episode</string>
-    <string name="settings_playback_auto_play_next_episode_description">Start the next episode automatically when the prompt appears. Applies to Turkish series only.</string>
+    <string name="settings_playback_auto_play_next_episode_description">Start next episode automatically when prompt appears.</string>
     <string name="settings_playback_auto_play_next_episode_fallback">Fallback when binge group fails</string>
     <string name="settings_playback_auto_play_next_episode_fallback_description">Auto-select first available stream if binge group is not found. When off, shows the stream picker instead.</string>
     <string name="settings_playback_still_watching">Are You Still Watching?</string>
@@ -1426,7 +1426,7 @@
     <string name="settings_playback_reuse_binge_group">Reuse Binge Group</string>
     <string name="settings_playback_reuse_binge_group_description">Remember and reuse the last binge group across sessions (Continue Watching, Details, etc.).</string>
     <string name="settings_playback_preload_next_episode">Preload Next Episode Sources</string>
-    <string name="settings_playback_preload_next_episode_description">Start searching for sources in the background before the next episode button appears. Applies to Turkish series only.</string>
+    <string name="settings_playback_preload_next_episode_description">Start searching for sources in the background before the next episode button appears.</string>
     <string name="settings_playback_mini_player">Mini Player</string>
     <string name="settings_playback_mini_player_description">Shows the mini player button in the player so you can keep watching in a floating window while you browse. Picture in Picture when leaving the app works either way.</string>
     <string name="settings_playback_private_viewing">Private Viewing</string>
@@ -1838,6 +1838,9 @@
     <string name="player_next_episode_playing_via_countdown">Playing via %1$s in %2$ds…</string>
     <string name="player_next_episode_thumbnail">Next episode thumbnail</string>
     <string name="player_next_episode_unaired">Unaired</string>
+    <string name="player_ended_download_title">Episode finished</string>
+    <string name="player_ended_download_message">This episode is downloaded on this device. Do you want to delete it?</string>
+    <string name="player_ended_download_delete_and_next">Delete and play next</string>
     <string name="player_still_watching_title">Are you still watching?</string>
     <string name="player_still_watching_countdown">Stopping in %1$d</string>
     <string name="player_still_watching_exit">Exit</string>

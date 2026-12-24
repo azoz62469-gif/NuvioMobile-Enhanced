@@ -16,8 +16,6 @@
     <string name="smart_streams_showing_low_quality">عرض الجودة المنخفضة</string>
     <string name="smart_streams_hide_low_quality">إخفاء الجودة المنخفضة</string>
     <string name="smart_streams_hide_low_quality_description">نسخ CAM وtelesync وscreener</string>
-    <string name="smart_streams_original_audio_title">تفضيل النسخ بالصوت الأصلي</string>
-    <string name="smart_streams_original_audio_description">للمسلسلات التركية: إخفاء النتائج الخاطئة والدبلجة الروسية ونسخ شاهد المقصوصة حتى تُختار النسخة التركية الأصلية.</string>
     <string name="smart_streams_sort_title">ترتيب المصادر</string>
     <string name="smart_streams_remember">الاستخدام لكل الأعمال</string>
     <string name="smart_streams_remember_description">تذكّر هذا الترتيب وعوامل التصفية في المرة القادمة</string>
@@ -83,7 +81,7 @@
     <string name="smart_streams_settings_row_description">الترتيب والتصفية وأعلى دقة وبيانات الجوال</string>
     <string name="smart_streams_instant">فوري</string>
     <string name="smart_streams_autoplay_mode">التشغيل التلقائي الذكي</string>
-    <string name="smart_streams_autoplay_mode_description">يختار أفضل مصدر لهذا الجهاز وفق تفضيلات «المصادر الذكية» ويشغّله — للمسلسلات التركية فقط.</string>
+    <string name="smart_streams_autoplay_mode_description">يختار أفضل مصدر لهذا الجهاز وفق تفضيلات «المصادر الذكية» ويشغّله</string>
     <string name="smart_streams_autoplay_searching">جارٍ إيجاد أفضل مصدر… %1$d/%2$d</string>
     <string name="smart_streams_autoplay_candidate">الأفضل حتى الآن: %1$s</string>
     <string name="smart_streams_reason_language">الصوت بـ %1$s، لغتك المفضّلة</string>

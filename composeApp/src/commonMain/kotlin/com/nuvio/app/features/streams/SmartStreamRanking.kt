@@ -277,14 +277,12 @@ internal object SmartStreamRanking {
         debridEnabled: Boolean,
         isEpisode: Boolean,
         preferredBingeGroup: String? = null,
-        releaseContext: StreamReleaseContext? = null,
     ): SmartAutoPlayRanking {
         val bingeGroup = preferredBingeGroup?.trim()?.takeIf { it.isNotEmpty() }
         val runtime = runtimeSeconds(isEpisode)
         val target = target(device, settings)
         val ranked = streams
             .filter { it.isSelectableForPlayback(debridEnabled) }
-            .filterNot { it.isHiddenByOriginalAudioFilter(releaseContext, settings.hideNonOriginalReleases) }
             .mapIndexed { index, stream ->
                 val info = SmartStreamQuality.cached(stream)
                 val bingeBonus = if (bingeGroup != null && stream.behaviorHints.bingeGroup == bingeGroup) BINGE_GROUP_BONUS else 0.0
@@ -311,11 +309,9 @@ internal object SmartStreamRanking {
         val runtime = runtimeSeconds(isEpisode)
         val target = target(device, settings)
         fun infoOf(stream: StreamItem): SmartStreamInfo = SmartStreamQuality.cached(stream)
-        val releaseContext = allState.releaseContext ?: listState.releaseContext
 
         val candidates = allState.groups.flatMap { it.streams }
             .filter { it.isSelectableForPlayback(debridEnabled) }
-            .filterNot { it.isHiddenByOriginalAudioFilter(releaseContext, settings.hideNonOriginalReleases) }
             .mapIndexed { index, stream ->
                 val info = infoOf(stream)
                 SmartRankedStream(stream, info, score(info, device, target, runtime), index)
@@ -326,19 +322,10 @@ internal object SmartStreamRanking {
 
         val filters = settings.filters
         val filteredGroups = listState.groups.map { group ->
-            group.copy(
-                streams = group.streams.filter {
-                    matches(infoOf(it), filters) &&
-                        !it.isHiddenByOriginalAudioFilter(releaseContext, settings.hideNonOriginalReleases)
-                },
-            )
+            group.copy(streams = group.streams.filter { matches(infoOf(it), filters) })
         }
         val filteredState = listState.copy(groups = filteredGroups)
-        val total = listState.filteredGroups.sumOf { group ->
-            group.streams.count {
-                !it.isHiddenByOriginalAudioFilter(releaseContext, settings.hideNonOriginalReleases)
-            }
-        }
+        val total = listState.filteredGroups.sumOf { it.streams.size }
         val shown = filteredState.filteredGroups.sumOf { it.streams.size }
 
         val sortedStreams = if (settings.sortMode == SmartSortMode.ADDON_ORDER) {

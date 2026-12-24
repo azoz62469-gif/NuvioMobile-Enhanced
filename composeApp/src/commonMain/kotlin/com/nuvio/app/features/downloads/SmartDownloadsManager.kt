@@ -18,12 +18,8 @@ import com.nuvio.app.features.player.skip.PlayerNextEpisodeRules
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.streams.BingeGroupCacheRepository
 import com.nuvio.app.features.streams.StreamItem
-import com.nuvio.app.features.streams.StreamReleaseContext
 import com.nuvio.app.features.streams.StreamSourcePrefillSelector
-import com.nuvio.app.features.streams.allowsTurkishSeriesAutomation
-import com.nuvio.app.features.streams.forEpisode
 import com.nuvio.app.features.streams.runCatchingUnlessCancelled
-import com.nuvio.app.features.streams.toStreamReleaseContext
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
@@ -148,23 +144,6 @@ internal class SmartPendingDeletionTracker {
     }
 }
 
-private fun isTurkishSeriesSmartDownload(contentType: String, parentMetaId: String): Boolean {
-    val type = contentType.ifBlank { "series" }
-    if (!type.equals("series", ignoreCase = true)) return false
-    return MetaDetailsRepository.peek(type, parentMetaId)
-        ?.toStreamReleaseContext()
-        ?.allowsTurkishSeriesAutomation() == true
-}
-
-private fun filterTurkishSeriesDownloadIds(ids: List<String>): List<String> {
-    if (ids.isEmpty()) return ids
-    val itemsById = DownloadsRepository.uiState.value.items.associateBy { it.id }
-    return ids.filter { id ->
-        val item = itemsById[id] ?: return@filter false
-        isTurkishSeriesSmartDownload(item.parentMetaType, item.parentMetaId)
-    }
-}
-
 object SmartDownloadsManager {
     private data class PendingNextEpisodeRequest(
         val showKey: String,
@@ -265,7 +244,7 @@ object SmartDownloadsManager {
             scheduledExitFlushJob?.cancel()
             scheduledExitFlushJob = null
             pendingDeletions.drainExcept(enteringDownloadId, autoDeleteEnabled)
-        }.let(::filterTurkishSeriesDownloadIds)
+        }
         if (idsToDelete.isNotEmpty()) {
             DownloadsRepository.cancelDownloads(idsToDelete)
         }
@@ -297,7 +276,7 @@ object SmartDownloadsManager {
             }
             scheduledExitFlushJob = null
             pendingDeletions.drainAll(autoDeleteEnabled)
-        }.let(::filterTurkishSeriesDownloadIds)
+        }
         if (idsToDelete.isNotEmpty()) {
             DownloadsRepository.cancelDownloads(idsToDelete)
         }
@@ -355,7 +334,6 @@ object SmartDownloadsManager {
         val currentSettings = settings.value
         if (!currentSettings.isEnabled) return
         if (season == null || episode == null) return
-        if (!isTurkishSeriesSmartDownload(contentType, parentMetaId)) return
 
         val completedDownload = if (isLocalDownloadSourceUrl(sourceUrl)) {
             findCompletedDownloadInMemory(
@@ -487,10 +465,6 @@ object SmartDownloadsManager {
 
                 val parentMetaId = request.parentMetaId
                 val contentType = request.contentType.ifBlank { "series" }
-                if (!isTurkishSeriesSmartDownload(contentType, parentMetaId)) {
-                    outcome = SmartNextAttemptOutcome.NO_NEXT_EPISODE
-                    return
-                }
                 val (storedMeta, peekedMeta, initialItems) = withContext(Dispatchers.Main.immediate) {
                     val items = DownloadsRepository.uiState.value.items
                     val showDownloads = items.filter { it.parentMetaId == parentMetaId }
@@ -611,14 +585,10 @@ object SmartDownloadsManager {
 
                 val preferredResolution = DownloadsSettingsRepository.preferredResolution.value
                 val preferredBingeGroup = request.bingeGroup ?: BingeGroupCacheRepository.get(parentMetaId)
-                val releaseContext = (peekedMeta ?: realMeta ?: lookupMeta)
-                    .toStreamReleaseContext()
-                    .forEpisode(nextSeason, nextEpisodeNumber)
                 val candidates = rankSmartDownloadCandidates(
                     streams = streams,
                     preferredResolution = preferredResolution,
                     preferredBingeGroup = preferredBingeGroup,
-                    releaseContext = releaseContext,
                 )
                 if (candidates.isEmpty()) return
 
@@ -845,7 +815,6 @@ internal fun rankSmartDownloadCandidates(
     preferredResolution: DownloadPreferredResolution,
     preferredBingeGroup: String?,
     maxCandidates: Int = MAX_SMART_DOWNLOAD_CANDIDATES,
-    releaseContext: StreamReleaseContext? = null,
 ): List<StreamItem> {
     if (streams.isEmpty() || maxCandidates <= 0) return emptyList()
     val result = mutableListOf<StreamItem>()
@@ -856,11 +825,7 @@ internal fun rankSmartDownloadCandidates(
             it.behaviorHints.bingeGroup?.trim()?.equals(bingeKey, ignoreCase = true) == true
         }.toMutableList()
         while (result.size < maxCandidates && bingeRemaining.isNotEmpty()) {
-            val pick = StreamSourcePrefillSelector.selectForBatch(
-                streams = bingeRemaining,
-                preferredResolution = preferredResolution,
-                releaseContext = releaseContext,
-            )?.stream ?: break
+            val pick = StreamSourcePrefillSelector.selectForBatch(bingeRemaining, preferredResolution)?.stream ?: break
             val bingeIdx = bingeRemaining.indexOfFirst { it === pick }
             if (bingeIdx < 0) break
             bingeRemaining.removeAt(bingeIdx)
@@ -870,11 +835,7 @@ internal fun rankSmartDownloadCandidates(
         }
     }
     while (result.size < maxCandidates && remaining.isNotEmpty()) {
-        val pick = StreamSourcePrefillSelector.selectForBatch(
-            streams = remaining,
-            preferredResolution = preferredResolution,
-            releaseContext = releaseContext,
-        )?.stream ?: break
+        val pick = StreamSourcePrefillSelector.selectForBatch(remaining, preferredResolution)?.stream ?: break
         val remIdx = remaining.indexOfFirst { it === pick }
         if (remIdx < 0) break
         remaining.removeAt(remIdx)

@@ -61,12 +61,7 @@ import com.nuvio.app.features.downloads.isBatchEpisodeUnavailable
 import com.nuvio.app.features.downloads.isBatchEpisodeDownloaded
 import com.nuvio.app.features.streams.StreamSourcePrefillSelector
 import com.nuvio.app.features.streams.StreamItem
-import com.nuvio.app.features.streams.SmartStreamSettingsRepository
-import com.nuvio.app.features.streams.StreamReleaseContext
-import com.nuvio.app.features.streams.forEpisode
-import com.nuvio.app.features.streams.isHiddenByOriginalAudioFilter
 import com.nuvio.app.features.streams.releaseSummary
-import com.nuvio.app.features.streams.toStreamReleaseContext
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -79,7 +74,6 @@ fun BatchDownloadDialog(
     onConfirm: () -> Unit,
 ) {
     var overrideTargetItem by remember { mutableStateOf<PlannedEpisodeItem?>(null) }
-    val smartSettings by SmartStreamSettingsRepository.state.collectAsStateWithLifecycle()
 
     when (val step = plan.step) {
         is BatchDialogStep.EpisodeSelection -> {
@@ -108,10 +102,6 @@ fun BatchDownloadDialog(
         }
         StreamOverrideDialog(
             target = overrideItem,
-            releaseContext = plan.meta
-                .toStreamReleaseContext()
-                .forEpisode(currentSeason, overrideItem.episode.episode),
-            hideNonOriginalReleases = smartSettings.hideNonOriginalReleases,
             onSelect = { stream ->
                 BatchDownloadCoordinator.overrideEpisodeStream(
                     season = currentSeason,
@@ -563,8 +553,6 @@ private fun EpisodeSourcePlanRow(
 @Composable
 private fun StreamOverrideDialog(
     target: PlannedEpisodeItem,
-    releaseContext: StreamReleaseContext?,
-    hideNonOriginalReleases: Boolean,
     onSelect: (StreamItem) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -578,15 +566,7 @@ private fun StreamOverrideDialog(
         onDismissRequest = onDismiss,
         title = dialogTitle,
     ) {
-        val streams = remember(
-            target.allAvailableStreams,
-            releaseContext,
-            hideNonOriginalReleases,
-        ) {
-            target.allAvailableStreams.filterNot {
-                it.isHiddenByOriginalAudioFilter(releaseContext, hideNonOriginalReleases)
-            }
-        }
+        val streams = target.allAvailableStreams
         if (streams.isEmpty()) {
             Text(
                 text = stringResource(Res.string.season_download_no_source_found),

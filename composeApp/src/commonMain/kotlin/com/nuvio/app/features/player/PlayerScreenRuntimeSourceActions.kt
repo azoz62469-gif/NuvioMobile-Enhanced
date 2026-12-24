@@ -707,8 +707,6 @@ internal fun PlayerScreenRuntime.switchToDownloadedEpisode(
 
 internal fun PlayerScreenRuntime.playNextEpisode(automatic: Boolean = false) {
     if (nextEpisodeAutoPlaySearching || nextEpisodeAutoPlayCountdown != null) return
-    val turkishSeriesPlayback = isTurkishSeriesPlayback()
-    if (automatic && !turkishSeriesPlayback) return
     nextEpisodeOfflineUnavailable = false
     nextEpisodePreloadTriggered = false
     val playbackKey = activePlaybackKey
@@ -716,7 +714,6 @@ internal fun PlayerScreenRuntime.playNextEpisode(automatic: Boolean = false) {
     fun isCurrentRequest(): Boolean = playbackKey == activePlaybackKey &&
         nextEpisodeInfo?.videoId == nextVideoId &&
         (!automatic || (
-            turkishSeriesPlayback &&
             playerSettingsUiState.streamAutoPlayNextEpisodeEnabled &&
                 !nextEpisodeCardDismissed && isAtNextEpisodeThreshold()
             ))

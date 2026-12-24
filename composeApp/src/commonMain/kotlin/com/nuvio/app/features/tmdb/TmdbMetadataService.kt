@@ -800,7 +800,6 @@ object TmdbMetadataService {
             id = id,
             type = type,
             name = enrichment.localizedTitle ?: "TMDB $tmdbId",
-            originalTitle = enrichment.originalTitle,
             poster = enrichment.poster,
             background = enrichment.backdrop,
             logo = enrichment.logo,
@@ -837,13 +836,6 @@ object TmdbMetadataService {
         if (enrichment == null && episodeMap.isEmpty()) return meta
 
         var updated = meta
-
-        if (enrichment != null) {
-            updated = updated.copy(
-                originalTitle = enrichment.originalTitle ?: updated.originalTitle,
-                language = enrichment.language ?: updated.language,
-            )
-        }
 
         if (enrichment != null && settings.useArtwork) {
             updated = updated.copy(

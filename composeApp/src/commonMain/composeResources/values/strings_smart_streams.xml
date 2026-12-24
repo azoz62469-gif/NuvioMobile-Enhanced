@@ -16,8 +16,6 @@
     <string name="smart_streams_showing_low_quality">Showing low quality</string>
     <string name="smart_streams_hide_low_quality">Hide low quality</string>
     <string name="smart_streams_hide_low_quality_description">CAM, telesync and screener copies</string>
-    <string name="smart_streams_original_audio_title">Prefer original-audio releases</string>
-    <string name="smart_streams_original_audio_description">For Turkish series, hide wrong-show matches, Russian dubs and SHAHID short cuts so the original broadcast is picked.</string>
     <string name="smart_streams_sort_title">Sort streams</string>
     <string name="smart_streams_remember">Use for every title</string>
     <string name="smart_streams_remember_description">Remember this sort and your filters next time</string>
@@ -83,7 +81,7 @@
     <string name="smart_streams_settings_row_description">Sort, filters, highest resolution and mobile data</string>
     <string name="smart_streams_instant">Instant</string>
     <string name="smart_streams_autoplay_mode">Smart auto-play</string>
-    <string name="smart_streams_autoplay_mode_description">Picks the best stream for this device using your Smart Streams preferences and plays it. Applies to Turkish series only.</string>
+    <string name="smart_streams_autoplay_mode_description">Picks the best stream for this device using your Smart Streams preferences and plays it</string>
     <string name="smart_streams_autoplay_searching">Finding the best source… %1$d/%2$d</string>
     <string name="smart_streams_autoplay_candidate">Best so far: %1$s</string>
     <string name="smart_streams_reason_language">Audio in %1$s, your preferred language</string>
