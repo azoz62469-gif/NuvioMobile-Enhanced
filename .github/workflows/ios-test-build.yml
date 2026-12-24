@@ -22,13 +22,15 @@ on:
           - skip-devirtualization
           - skip-both
       runner:
-        description: "macOS runner image (xcode-27 has Xcode 27.1; macos-26 has Xcode 26.6)"
+        description: "macOS runner image (xcode-27 has Xcode 27.1; macos-26/15 have Xcode 26.x)"
         required: true
         type: choice
         default: xcode-27
         options:
           - xcode-27
           - macos-26
+          - macos-26-intel
+          - macos-15-intel
 
 permissions:
   contents: read
