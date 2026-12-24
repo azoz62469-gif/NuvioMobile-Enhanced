@@ -18,8 +18,11 @@ import com.nuvio.app.features.player.skip.PlayerNextEpisodeRules
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.streams.BingeGroupCacheRepository
 import com.nuvio.app.features.streams.StreamItem
+import com.nuvio.app.features.streams.StreamReleaseContext
 import com.nuvio.app.features.streams.StreamSourcePrefillSelector
+import com.nuvio.app.features.streams.forEpisode
 import com.nuvio.app.features.streams.runCatchingUnlessCancelled
+import com.nuvio.app.features.streams.toStreamReleaseContext
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
@@ -585,10 +588,14 @@ object SmartDownloadsManager {
 
                 val preferredResolution = DownloadsSettingsRepository.preferredResolution.value
                 val preferredBingeGroup = request.bingeGroup ?: BingeGroupCacheRepository.get(parentMetaId)
+                val releaseContext = (peekedMeta ?: realMeta ?: lookupMeta)
+                    .toStreamReleaseContext()
+                    .forEpisode(nextSeason, nextEpisodeNumber)
                 val candidates = rankSmartDownloadCandidates(
                     streams = streams,
                     preferredResolution = preferredResolution,
                     preferredBingeGroup = preferredBingeGroup,
+                    releaseContext = releaseContext,
                 )
                 if (candidates.isEmpty()) return
 
@@ -815,6 +822,7 @@ internal fun rankSmartDownloadCandidates(
     preferredResolution: DownloadPreferredResolution,
     preferredBingeGroup: String?,
     maxCandidates: Int = MAX_SMART_DOWNLOAD_CANDIDATES,
+    releaseContext: StreamReleaseContext? = null,
 ): List<StreamItem> {
     if (streams.isEmpty() || maxCandidates <= 0) return emptyList()
     val result = mutableListOf<StreamItem>()
@@ -825,7 +833,11 @@ internal fun rankSmartDownloadCandidates(
             it.behaviorHints.bingeGroup?.trim()?.equals(bingeKey, ignoreCase = true) == true
         }.toMutableList()
         while (result.size < maxCandidates && bingeRemaining.isNotEmpty()) {
-            val pick = StreamSourcePrefillSelector.selectForBatch(bingeRemaining, preferredResolution)?.stream ?: break
+            val pick = StreamSourcePrefillSelector.selectForBatch(
+                streams = bingeRemaining,
+                preferredResolution = preferredResolution,
+                releaseContext = releaseContext,
+            )?.stream ?: break
             val bingeIdx = bingeRemaining.indexOfFirst { it === pick }
             if (bingeIdx < 0) break
             bingeRemaining.removeAt(bingeIdx)
@@ -835,7 +847,11 @@ internal fun rankSmartDownloadCandidates(
         }
     }
     while (result.size < maxCandidates && remaining.isNotEmpty()) {
-        val pick = StreamSourcePrefillSelector.selectForBatch(remaining, preferredResolution)?.stream ?: break
+        val pick = StreamSourcePrefillSelector.selectForBatch(
+            streams = remaining,
+            preferredResolution = preferredResolution,
+            releaseContext = releaseContext,
+        )?.stream ?: break
         val remIdx = remaining.indexOfFirst { it === pick }
         if (remIdx < 0) break
         remaining.removeAt(remIdx)

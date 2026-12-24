@@ -45,14 +45,25 @@ jobs:
       - name: Download and verify published IPA
         run: |
           release_json="${RUNNER_TEMP}/release.json"
-          gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" > "${release_json}"
+          ipa_count=0
+          for attempt in $(seq 1 20); do
+            gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" > "${release_json}" 2>/dev/null || true
+            ipa_count="$(jq -r '[(.assets // [])[] | select(.name | endswith(".ipa"))] | length' "${release_json}")"
+            if [[ "${ipa_count}" == "1" ]]; then
+              break
+            fi
+            if (( attempt < 20 )); then
+              echo "Waiting for the release IPA asset (${ipa_count} found, attempt ${attempt}/20)."
+              sleep 15
+            fi
+          done
 
           if [[ "$(jq -r '.draft' "${release_json}")" != "false" ]]; then
             echo "Release ${RELEASE_TAG} is not public." >&2
             exit 1
           fi
 
-          mapfile -t ipa_names < <(jq -r '.assets[] | select(.name | endswith(".ipa")) | .name' "${release_json}")
+          mapfile -t ipa_names < <(jq -r '(.assets // [])[] | select(.name | endswith(".ipa")) | .name' "${release_json}")
           if (( ${#ipa_names[@]} != 1 )); then
             echo "Expected exactly one published IPA, found ${#ipa_names[@]}." >&2
             exit 1

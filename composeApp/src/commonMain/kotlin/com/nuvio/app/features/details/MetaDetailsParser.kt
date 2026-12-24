@@ -34,6 +34,7 @@ internal object MetaDetailsParser {
             id = meta.requiredString("id"),
             type = meta.requiredString("type"),
             name = meta.requiredString("name"),
+            originalTitle = meta.string("original_title") ?: meta.string("original_name"),
             imdbId = meta.string("imdb_id"),
             tvdbId = listOf("_tvdbId", "tvdb_id").firstNotNullOfOrNull { key ->
                 (meta[key] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf(String::isNotBlank)

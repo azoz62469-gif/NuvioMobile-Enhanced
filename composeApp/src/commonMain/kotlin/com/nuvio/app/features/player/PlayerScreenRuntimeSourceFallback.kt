@@ -9,7 +9,11 @@ import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.debrid.DebridSettingsRepository
 import com.nuvio.app.features.debrid.DirectDebridPlayableResult
 import com.nuvio.app.features.debrid.DirectDebridPlaybackResolver
+import com.nuvio.app.features.details.MetaDetailsRepository
+import com.nuvio.app.features.streams.StreamReleaseContext
 import com.nuvio.app.features.streams.StreamAutoPlaySelector
+import com.nuvio.app.features.streams.forEpisode
+import com.nuvio.app.features.streams.toStreamReleaseContext
 import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.features.streams.StreamItem
 import com.nuvio.app.features.usenet.UsenetPlayback
@@ -131,6 +135,9 @@ internal fun PlayerScreenRuntime.tryFallbackToNextSourceAfterError(message: Stri
     val failedAddonId = activeProviderAddonId
     val season = activeSeasonNumber
     val episode = activeEpisodeNumber
+    val releaseContext = MetaDetailsRepository.peek(parentMetaType, parentMetaId)
+        ?.toStreamReleaseContext()
+        ?.forEpisode(season, episode)
     errorMessage = null
 
     sourceFallbackJob = scope.launch {
@@ -153,6 +160,7 @@ internal fun PlayerScreenRuntime.tryFallbackToNextSourceAfterError(message: Stri
                     failedAddonId = failedAddonId,
                     failedInfoHash = failedInfoHash,
                     isEpisode = season != null,
+                    releaseContext = releaseContext,
                 )
                 if (next == null) {
                     val searchDone = state.emptyStateReason != null || (!state.isAnyLoading && state.groups.isNotEmpty())
@@ -214,6 +222,7 @@ internal fun nextSourceFallbackCandidate(
     debridEnabled: Boolean = DebridSettingsRepository.snapshot().canResolvePlayableLinks,
     activeResolverProviderId: String? = DebridSettingsRepository.snapshot().activeResolverProviderId,
     isEpisode: Boolean = false,
+    releaseContext: StreamReleaseContext? = null,
 ): StreamItem? {
     val untried = streams.filterNot { stream ->
         val key = stream.playerSourceIdentityKey()
@@ -229,6 +238,7 @@ internal fun nextSourceFallbackCandidate(
             device = currentSmartDeviceProfile(),
             debridEnabled = debridEnabled,
             isEpisode = isEpisode,
+            releaseContext = releaseContext,
         ).ranked.firstOrNull()?.stream
     }
     return StreamAutoPlaySelector.evaluateAutoPlayStream(
@@ -241,5 +251,6 @@ internal fun nextSourceFallbackCandidate(
         selectedPlugins = settings.streamAutoPlaySelectedPlugins,
         debridEnabled = debridEnabled,
         activeResolverProviderId = activeResolverProviderId,
+        releaseContext = releaseContext,
     ).readyStreams.firstOrNull()
 }

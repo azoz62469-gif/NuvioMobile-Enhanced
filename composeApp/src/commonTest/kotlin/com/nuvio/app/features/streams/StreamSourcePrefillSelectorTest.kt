@@ -151,4 +151,59 @@ class StreamSourcePrefillSelectorTest {
         assertEquals(true, titled.isShahidCutRelease())
         assertEquals(false, original.isShahidCutRelease())
     }
+
+    @Test fun `batch download skips wrong-show and Russian releases for a Turkish title`() {
+        val wrongShow = StreamItem(
+            name = "1080p WEB-DL",
+            title = "The.Pitt.S01E01.1080p.WEB-DL.mkv",
+            url = "https://example.test/the-pitt.mkv",
+            addonName = "Test",
+            addonId = "test",
+            behaviorHints = StreamBehaviorHints(
+                filename = "The.Pitt.S01E01.1080p.WEB-DL.mkv",
+                videoSize = 3_000_000_000L,
+            ),
+        )
+        val russian = StreamItem(
+            name = "1080p WEBRip",
+            title = "Cukur.S01E01.1080p.rus.profes.WEB-DLRip.mkv",
+            url = "https://example.test/cukur-rus.mkv",
+            addonName = "Test",
+            addonId = "test",
+            behaviorHints = StreamBehaviorHints(
+                filename = "Cukur.S01E01.1080p.rus.profes.WEB-DLRip.mkv",
+                videoSize = 2_900_000_000L,
+            ),
+        )
+        val original = StreamItem(
+            name = "1080p GAIN Web-DL",
+            title = "Cukur S01E01 1080p GAIN Web-DL AAC H.264 - TURG.mkv",
+            url = "https://example.test/cukur-turg.mkv",
+            addonName = "Test",
+            addonId = "test",
+            behaviorHints = StreamBehaviorHints(
+                filename = "Cukur S01E01 1080p GAIN Web-DL AAC H.264 - TURG.mkv",
+                videoSize = 3_100_000_000L,
+            ),
+        )
+        val context = StreamReleaseContext(
+            title = "الحفرة",
+            originalTitle = "Çukur",
+            originalLanguage = "tr",
+            country = "Turkey",
+            seasonNumber = 1,
+            episodeNumber = 1,
+        )
+
+        assertEquals(
+            "1080p GAIN Web-DL",
+            StreamSourcePrefillSelector.selectForBatch(
+                streams = listOf(wrongShow, russian, original),
+                preferredResolution = DownloadPreferredResolution.P1080,
+                smartSettings = SmartStreamSettings(),
+                device = device,
+                releaseContext = context,
+            )?.stream?.name,
+        )
+    }
 }

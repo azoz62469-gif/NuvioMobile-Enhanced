@@ -109,6 +109,9 @@ object StreamsRepository {
             episode = episode,
             manualSelection = manualSelection,
         )
+        val releaseContext = runCatching {
+            MetaDetailsRepository.peek(type, parentMetaId ?: videoId)?.toStreamReleaseContext()
+        }.getOrNull().forEpisode(season, episode)
         val requestKey = "$requestToken::pluginsGrouped=${pluginUiState.groupStreamsByRepository}"
         val currentState = _uiState.value
         if (
@@ -126,7 +129,10 @@ object StreamsRepository {
         activeJob?.cancel()
         deferredBadges?.cancel()
         deferredBadges = null
-        _uiState.value = StreamsUiState(requestToken = requestToken)
+        _uiState.value = StreamsUiState(
+            requestToken = requestToken,
+            releaseContext = releaseContext,
+        )
 
         PlayerSettingsRepository.ensureLoaded()
         val playerSettings = PlayerSettingsRepository.uiState.value
@@ -171,6 +177,7 @@ object StreamsRepository {
         if (isDirectAutoPlayFlow) {
             _uiState.value = StreamsUiState(
                 requestToken = requestToken,
+                releaseContext = releaseContext,
                 isDirectAutoPlayFlow = true,
                 autoPlayDecided = true,
                 showDirectAutoPlayOverlay = true,
@@ -183,6 +190,7 @@ object StreamsRepository {
             val single = cloudGroup.streams.singleOrNull()
             _uiState.value = StreamsUiState(
                 requestToken = requestToken,
+                releaseContext = releaseContext,
                 groups = listOf(cloudGroup),
                 activeAddonIds = setOf(cloudGroup.addonId),
                 isAnyLoading = false,
@@ -211,6 +219,7 @@ object StreamsRepository {
             val finalGroups = listOfNotNull(downloadedGroup, cloudGroup, presentedGroup)
             _uiState.value = StreamsUiState(
                 requestToken = requestToken,
+                releaseContext = releaseContext,
                 groups = finalGroups,
                 autoPlayDecided = true,
                 activeAddonIds = finalGroups.map { it.addonId }.toSet(),
@@ -240,6 +249,7 @@ object StreamsRepository {
             _uiState.value = if (localGroups.isNotEmpty()) {
                 StreamsUiState(
                     requestToken = requestToken,
+                    releaseContext = releaseContext,
                     groups = localGroups,
                     activeAddonIds = localGroups.map { it.addonId }.toSet(),
                     isAnyLoading = false,
@@ -249,6 +259,7 @@ object StreamsRepository {
                 InAppLogger.warn("Streams/StreamsRepository", logMessage)
                 StreamsUiState(
                     requestToken = requestToken,
+                    releaseContext = releaseContext,
                     isAnyLoading = false,
                     emptyStateReason = reason,
                     autoPlayDecided = true,
@@ -329,6 +340,7 @@ object StreamsRepository {
         val isInitiallyLoading = initialGroups.any { it.isLoading }
         _uiState.value = StreamsUiState(
             requestToken = requestToken,
+            releaseContext = releaseContext,
             groups = initialGroups,
             activeAddonIds = initialGroups.map { it.addonId }.toSet(),
             isAnyLoading = isInitiallyLoading,
@@ -367,6 +379,7 @@ object StreamsRepository {
                     debridEnabled = debridSettings.canResolvePlayableLinks,
                     isEpisode = season != null && episode != null,
                     preferredBingeGroup = persistedBingeGroup,
+                    releaseContext = _uiState.value.releaseContext ?: releaseContext,
                 )
             }
 
@@ -391,6 +404,8 @@ object StreamsRepository {
                     bingeGroupOnly = bingeGroupOnly,
                     debridEnabled = debridSettings.canResolvePlayableLinks,
                     activeResolverProviderId = debridSettings.activeResolverProviderId,
+                    hideNonOriginalReleases = smartSettings.hideNonOriginalReleases,
+                    releaseContext = _uiState.value.releaseContext ?: releaseContext,
                 )
 
             fun settleAutoPlay(evaluation: StreamAutoPlayEvaluation) {

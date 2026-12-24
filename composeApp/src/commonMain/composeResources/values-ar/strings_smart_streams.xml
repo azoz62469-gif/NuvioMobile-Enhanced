@@ -16,8 +16,8 @@
     <string name="smart_streams_showing_low_quality">عرض الجودة المنخفضة</string>
     <string name="smart_streams_hide_low_quality">إخفاء الجودة المنخفضة</string>
     <string name="smart_streams_hide_low_quality_description">نسخ CAM وtelesync وscreener</string>
-    <string name="smart_streams_hide_shahid_title">إخفاء نسخ شاهد المقصوصة</string>
-    <string name="smart_streams_hide_shahid_description">إخفاء الإصدارات الموسومة بـ SHAHID (النسخة المقصوصة) لتشتغل المسلسلات التركية من النسخة الأصلية الكاملة.</string>
+    <string name="smart_streams_original_audio_title">تفضيل النسخ بالصوت الأصلي</string>
+    <string name="smart_streams_original_audio_description">للمسلسلات التركية: إخفاء النتائج الخاطئة والدبلجة الروسية ونسخ شاهد المقصوصة حتى تُختار النسخة التركية الأصلية.</string>
     <string name="smart_streams_sort_title">ترتيب المصادر</string>
     <string name="smart_streams_remember">الاستخدام لكل الأعمال</string>
     <string name="smart_streams_remember_description">تذكّر هذا الترتيب وعوامل التصفية في المرة القادمة</string>

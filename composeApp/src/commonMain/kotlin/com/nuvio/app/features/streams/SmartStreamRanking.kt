@@ -277,13 +277,14 @@ internal object SmartStreamRanking {
         debridEnabled: Boolean,
         isEpisode: Boolean,
         preferredBingeGroup: String? = null,
+        releaseContext: StreamReleaseContext? = null,
     ): SmartAutoPlayRanking {
         val bingeGroup = preferredBingeGroup?.trim()?.takeIf { it.isNotEmpty() }
         val runtime = runtimeSeconds(isEpisode)
         val target = target(device, settings)
         val ranked = streams
             .filter { it.isSelectableForPlayback(debridEnabled) }
-            .filter { !(settings.hideShahidCuts && it.isShahidCutRelease()) }
+            .filterNot { it.isHiddenByOriginalAudioFilter(releaseContext, settings.hideNonOriginalReleases) }
             .mapIndexed { index, stream ->
                 val info = SmartStreamQuality.cached(stream)
                 val bingeBonus = if (bingeGroup != null && stream.behaviorHints.bingeGroup == bingeGroup) BINGE_GROUP_BONUS else 0.0
@@ -310,10 +311,11 @@ internal object SmartStreamRanking {
         val runtime = runtimeSeconds(isEpisode)
         val target = target(device, settings)
         fun infoOf(stream: StreamItem): SmartStreamInfo = SmartStreamQuality.cached(stream)
+        val releaseContext = allState.releaseContext ?: listState.releaseContext
 
         val candidates = allState.groups.flatMap { it.streams }
             .filter { it.isSelectableForPlayback(debridEnabled) }
-            .filter { !(settings.hideShahidCuts && it.isShahidCutRelease()) }
+            .filterNot { it.isHiddenByOriginalAudioFilter(releaseContext, settings.hideNonOriginalReleases) }
             .mapIndexed { index, stream ->
                 val info = infoOf(stream)
                 SmartRankedStream(stream, info, score(info, device, target, runtime), index)
@@ -326,13 +328,16 @@ internal object SmartStreamRanking {
         val filteredGroups = listState.groups.map { group ->
             group.copy(
                 streams = group.streams.filter {
-                    matches(infoOf(it), filters) && !(settings.hideShahidCuts && it.isShahidCutRelease())
+                    matches(infoOf(it), filters) &&
+                        !it.isHiddenByOriginalAudioFilter(releaseContext, settings.hideNonOriginalReleases)
                 },
             )
         }
         val filteredState = listState.copy(groups = filteredGroups)
         val total = listState.filteredGroups.sumOf { group ->
-            group.streams.count { !(settings.hideShahidCuts && it.isShahidCutRelease()) }
+            group.streams.count {
+                !it.isHiddenByOriginalAudioFilter(releaseContext, settings.hideNonOriginalReleases)
+            }
         }
         val shown = filteredState.filteredGroups.sumOf { it.streams.size }
 
@@ -355,15 +360,4 @@ internal object SmartStreamRanking {
             emptyBecauseOfFilters = total > 0 && shown == 0,
         )
     }
-}
-
-/**
- * True for releases taken from the SHAHID streaming platform. For Turkish series that is the short
- * cut (40-45 minute episodes, e.g. 108 episodes for season one) instead of the original Turkish
- * broadcast (33 episodes of about two hours). Release names carry the SHAHID tag, e.g.
- * "The.Pit.S01E022.1080p.SHAHID.WEB-DL.DUAL".
- */
-internal fun StreamItem.isShahidCutRelease(): Boolean {
-    val text = listOfNotNull(name, title, description).joinToString(" ")
-    return text.contains("shahid", ignoreCase = true)
 }

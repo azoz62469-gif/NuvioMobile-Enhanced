@@ -843,10 +843,12 @@ internal fun SmartStreamPreferencesSheet(onDismiss: () -> Unit) {
             )
             GroupDivider()
             SwitchRow(
-                title = stringResource(Res.string.smart_streams_hide_shahid_title),
-                subtitle = stringResource(Res.string.smart_streams_hide_shahid_description),
-                checked = settings.hideShahidCuts,
-                onCheckedChange = { checked -> SmartStreamSettingsRepository.update { it.copy(hideShahidCuts = checked) } },
+                title = stringResource(Res.string.smart_streams_original_audio_title),
+                subtitle = stringResource(Res.string.smart_streams_original_audio_description),
+                checked = settings.hideNonOriginalReleases,
+                onCheckedChange = { checked ->
+                    SmartStreamSettingsRepository.update { it.copy(hideNonOriginalReleases = checked) }
+                },
             )
         }
         SmartFilterSections(filters = settings.filters, labels = labels)

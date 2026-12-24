@@ -7,6 +7,7 @@ data class MetaDetails(
     val id: String,
     val type: String,
     val name: String,
+    val originalTitle: String? = null,
     val imdbId: String? = null,
     val tvdbId: String? = null,
     val poster: String? = null,

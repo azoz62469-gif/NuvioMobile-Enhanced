@@ -53,7 +53,8 @@ object StreamAutoPlaySelector {
         bingeGroupOnly: Boolean = false,
         debridEnabled: Boolean = true,
         activeResolverProviderId: String? = null,
-        hideShahidCuts: Boolean = SmartStreamSettingsRepository.state.value.hideShahidCuts,
+        hideNonOriginalReleases: Boolean = SmartStreamSettingsRepository.state.value.hideNonOriginalReleases,
+        releaseContext: StreamReleaseContext? = null,
     ): StreamItem? =
         evaluateAutoPlayStream(
             streams = streams,
@@ -68,7 +69,8 @@ object StreamAutoPlaySelector {
             bingeGroupOnly = bingeGroupOnly,
             debridEnabled = debridEnabled,
             activeResolverProviderId = activeResolverProviderId,
-            hideShahidCuts = hideShahidCuts,
+            hideNonOriginalReleases = hideNonOriginalReleases,
+            releaseContext = releaseContext,
         ).stream
 
     fun evaluateAutoPlayStream(
@@ -84,10 +86,13 @@ object StreamAutoPlaySelector {
         bingeGroupOnly: Boolean = false,
         debridEnabled: Boolean = true,
         activeResolverProviderId: String? = null,
-        hideShahidCuts: Boolean = SmartStreamSettingsRepository.state.value.hideShahidCuts,
+        hideNonOriginalReleases: Boolean = SmartStreamSettingsRepository.state.value.hideNonOriginalReleases,
+        releaseContext: StreamReleaseContext? = null,
     ): StreamAutoPlayEvaluation {
         if (streams.isEmpty()) return StreamAutoPlayEvaluation()
-        val playableStreams = if (hideShahidCuts) streams.filterNot { it.isShahidCutRelease() } else streams
+        val playableStreams = streams.filterNot {
+            it.isHiddenByOriginalAudioFilter(releaseContext, hideNonOriginalReleases)
+        }
         if (playableStreams.isEmpty()) return StreamAutoPlayEvaluation()
 
         val sourceScopedStreams = when (source) {

@@ -45,10 +45,16 @@ internal object StreamSourcePrefillSelector {
         isEpisode: Boolean = true,
         smartSettings: SmartStreamSettings? = SmartStreamSettingsRepository.state.value,
         device: SmartDeviceProfile = currentSmartDeviceProfile(),
+        releaseContext: StreamReleaseContext? = null,
     ): StreamSelectionResult? {
         val candidates = streams
             .filter(::isDownloadCapable)
-            .filterNot { smartSettings?.hideShahidCuts == true && it.isShahidCutRelease() }
+            .filterNot {
+                it.isHiddenByOriginalAudioFilter(
+                    context = releaseContext,
+                    enabled = smartSettings?.hideNonOriginalReleases == true,
+                )
+            }
             .mapIndexed { index, stream ->
                 Candidate(
                     index = index,
@@ -61,7 +67,14 @@ internal object StreamSourcePrefillSelector {
 
         val preferred = preferredResolution.resolution
         if (smartSettings != null && smartSettings.smartSorting) {
-            selectBySmartRanking(candidates, preferred, isEpisode, smartSettings, device)?.let { return it }
+            selectBySmartRanking(
+                candidates = candidates,
+                preferredResolution = preferred,
+                isEpisode = isEpisode,
+                settings = smartSettings,
+                device = device,
+                releaseContext = releaseContext,
+            )?.let { return it }
         }
 
         val selected = candidates.filter { it.resolution >= preferred }.minWithOrNull(smallestFirst)
@@ -82,6 +95,7 @@ internal object StreamSourcePrefillSelector {
         isEpisode: Boolean,
         settings: SmartStreamSettings,
         device: SmartDeviceProfile,
+        releaseContext: StreamReleaseContext?,
     ): StreamSelectionResult? {
         val debridEnabled = runCatching {
             DebridSettingsRepository.snapshot().canResolvePlayableLinks
@@ -93,6 +107,7 @@ internal object StreamSourcePrefillSelector {
                 device = device,
                 debridEnabled = debridEnabled,
                 isEpisode = isEpisode,
+                releaseContext = releaseContext,
             ).ranked
         }.getOrNull().orEmpty()
         if (ranked.isEmpty()) return null
