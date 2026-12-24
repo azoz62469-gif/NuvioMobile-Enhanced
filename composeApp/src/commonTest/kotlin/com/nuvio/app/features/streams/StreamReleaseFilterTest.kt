@@ -117,7 +117,7 @@ class StreamReleaseFilterTest {
     }
 
     @Test
-    fun `leaves non-Turkish titles and the disabled preference untouched`() {
+    fun `leaves non-Turkish titles and Turkish movies untouched`() {
         val englishContext = StreamReleaseContext(
             title = "The Pitt",
             originalTitle = "The Pitt",
@@ -125,6 +125,13 @@ class StreamReleaseFilterTest {
             country = "United States",
             seasonNumber = 1,
             episodeNumber = 1,
+        )
+        val turkishMovie = StreamReleaseContext(
+            title = "A Turkish Movie",
+            originalTitle = "Bir Film",
+            originalLanguage = "tr",
+            country = "Turkey",
+            isSeries = false,
         )
         val thePitt = stream(
             name = "1080p WEB-DL",
@@ -136,8 +143,30 @@ class StreamReleaseFilterTest {
         )
 
         assertFalse(thePitt.isHiddenByOriginalAudioFilter(englishContext, enabled = true))
-        assertTrue(shahid.isHiddenByOriginalAudioFilter(englishContext, enabled = true))
+        assertFalse(shahid.isHiddenByOriginalAudioFilter(englishContext, enabled = true))
+        assertFalse(shahid.isHiddenByOriginalAudioFilter(turkishMovie, enabled = true))
         assertFalse(thePitt.isHiddenByOriginalAudioFilter(turkishEpisodeOne, enabled = false))
         assertFalse(shahid.isHiddenByOriginalAudioFilter(englishContext, enabled = false))
+    }
+
+    @Test
+    fun `automation is allowed only for Turkish series`() {
+        val nonTurkishSeries = StreamReleaseContext(
+            title = "The Pitt",
+            originalLanguage = "en",
+            country = "United States",
+            isSeries = true,
+        )
+        val turkishMovie = StreamReleaseContext(
+            title = "A Turkish Movie",
+            originalLanguage = "tr",
+            country = "Turkey",
+            isSeries = false,
+        )
+
+        assertTrue(turkishEpisodeOne.allowsTurkishSeriesAutomation())
+        assertFalse(nonTurkishSeries.allowsTurkishSeriesAutomation())
+        assertFalse(turkishMovie.allowsTurkishSeriesAutomation())
+        assertFalse((null as StreamReleaseContext?).allowsTurkishSeriesAutomation())
     }
 }

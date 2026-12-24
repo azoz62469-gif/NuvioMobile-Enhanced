@@ -21,6 +21,7 @@ import com.nuvio.app.features.streams.StreamAutoPlayMode
 import com.nuvio.app.features.streams.StreamAutoPlaySelector
 import com.nuvio.app.features.streams.StreamAutoPlaySource
 import com.nuvio.app.features.streams.StreamItem
+import com.nuvio.app.features.streams.allowsTurkishSeriesAutomation
 import com.nuvio.app.features.streams.forEpisode
 import com.nuvio.app.features.streams.toStreamReleaseContext
 import com.nuvio.app.features.usenet.UsenetPlayback
@@ -33,13 +34,21 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
+internal fun PlayerScreenRuntime.isTurkishSeriesPlayback(): Boolean {
+    if (!parentMetaType.equals("series", ignoreCase = true)) return false
+    val meta = MetaDetailsRepository.peek(parentMetaType, parentMetaId)
+    if (meta != null) return meta.toStreamReleaseContext().isTurkishSeries
+    return contentLanguage == "tr"
+}
+
 internal fun PlayerScreenRuntime.isAtNextEpisodeThreshold(): Boolean {
     if (playbackSnapshotKey != activePlaybackKey || playbackSnapshot.isLoading ||
         !initialSeekApplied || isScrubbingTimeline || errorMessage != null ||
         isShortPlaceholderDuration(playbackSnapshot.durationMs)
     ) return false
     // Preload: trigger source fetch before the button appears
-    if (playerSettingsUiState.preloadNextEpisodeSources && !DownloadsSettingsRepository.smartDownloads.value.autoDownloadNext &&
+    if (isTurkishSeriesPlayback() && playerSettingsUiState.preloadNextEpisodeSources &&
+        !DownloadsSettingsRepository.smartDownloads.value.autoDownloadNext &&
         !nextEpisodePreloadTriggered && nextEpisodeInfo != null && !isNetworkOffline()
     ) {
         val preloadLeadMs = maxOf(playerSettingsUiState.streamAutoPlayTimeoutSeconds.toLong() * 1_000L, 10_000L)
@@ -118,6 +127,7 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
     val releaseContext = MetaDetailsRepository.peek(parentMetaType, parentMetaId)
         ?.toStreamReleaseContext()
         ?.forEpisode(nextVideo.season, nextVideo.episode)
+    val allowAutoPlay = releaseContext.allowsTurkishSeriesAutomation()
 
     val downloadedNextEpisode = DownloadsRepository.findPlayableDownload(
         parentMetaId = parentMetaId,
@@ -138,6 +148,13 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
         return null
     }
     onOfflineUnavailableChanged(false)
+    if (!allowAutoPlay) {
+        previousJob?.cancel()
+        onSearchingChanged(false)
+        onNextEpisodeCardVisibleChanged(false)
+        onManualSelectionRequired(nextVideo)
+        return null
+    }
 
     previousJob?.cancel()
     onSearchingChanged(true)
@@ -435,6 +452,7 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
 }
 
 internal fun PlayerScreenRuntime.preloadNextEpisodeSources() {
+    if (!isTurkishSeriesPlayback()) return
     if (nextEpisodePreloadTriggered) return
     if (DownloadsSettingsRepository.smartDownloads.value.autoDownloadNext) return
     val nextEp = nextEpisodeInfo ?: return

@@ -145,12 +145,16 @@ object StreamsRepository {
         )
         val autoPlayMode = playerSettings.streamAutoPlayMode
         val smartSettings = SmartStreamSettingsRepository.state.value
-        val smartAutoPlay = !manualSelection && smartSettings.autoPlay
+        val autoPlayAllowed = type.equals("series", ignoreCase = true) &&
+            releaseContext.allowsTurkishSeriesAutomation()
+        val smartAutoPlay = autoPlayAllowed && !manualSelection && smartSettings.autoPlay
         val smartDevice = if (smartAutoPlay) currentSmartDeviceProfile() else null
-        val isAutoPlayEnabled = smartAutoPlay || (
-            !manualSelection && autoPlayMode != StreamAutoPlayMode.MANUAL &&
-                !(autoPlayMode == StreamAutoPlayMode.REGEX_MATCH &&
-                    !StreamAutoPlayPolicy.isRegexSelectionConfigured(playerSettings.streamAutoPlayRegex))
+        val isAutoPlayEnabled = autoPlayAllowed && (
+            smartAutoPlay || (
+                !manualSelection && autoPlayMode != StreamAutoPlayMode.MANUAL &&
+                    !(autoPlayMode == StreamAutoPlayMode.REGEX_MATCH &&
+                        !StreamAutoPlayPolicy.isRegexSelectionConfigured(playerSettings.streamAutoPlayRegex))
+                )
             )
 
         // Look up persisted binge group when both settings are enabled
@@ -169,7 +173,7 @@ object StreamsRepository {
 
         // Enable direct auto-play flow if normal auto-play is enabled,
         // OR if we have a persisted binge group in MANUAL mode
-        val bingeGroupDirectFlow = !manualSelection &&
+        val bingeGroupDirectFlow = autoPlayAllowed && !manualSelection &&
             persistedBingeGroup != null &&
             autoPlayMode == StreamAutoPlayMode.MANUAL
         val isDirectAutoPlayFlow = isAutoPlayEnabled || bingeGroupDirectFlow

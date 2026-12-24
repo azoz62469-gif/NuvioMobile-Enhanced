@@ -672,6 +672,17 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
             else EpisodeShuffleRepository.readProfile(profileId)
         profile.settings(parentMetaId, parentMetaType)
     }
+    val allowNextEpisodeAutoPlay = remember(
+        parentMetaId,
+        parentMetaType,
+        playerMeta?.language,
+        playerMeta?.country,
+        contentLanguage,
+    ) {
+        isTurkishSeriesPlayback()
+    }
+    val autoPlayNextEpisodeEnabled =
+        playerSettingsUiState.streamAutoPlayNextEpisodeEnabled && allowNextEpisodeAutoPlay
 
     LaunchedEffect(
         activeVideoId,
@@ -919,9 +930,9 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         } else null
     }
 
-    LaunchedEffect(playbackSnapshot.isEnded) {
+    LaunchedEffect(playbackSnapshot.isEnded, autoPlayNextEpisodeEnabled) {
         if (playbackSnapshot.isEnded && nextEpisodeCardDismissed &&
-            playerSettingsUiState.streamAutoPlayNextEpisodeEnabled &&
+            autoPlayNextEpisodeEnabled &&
             nextEpisodeInfo?.hasAired == true
         ) {
             nextEpisodeCardDismissed = false
@@ -940,19 +951,19 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         playerSettingsUiState.nextEpisodeThresholdMode,
         playerSettingsUiState.nextEpisodeThresholdPercent,
         playerSettingsUiState.nextEpisodeThresholdMinutesBeforeEnd,
-        playerSettingsUiState.streamAutoPlayNextEpisodeEnabled,
+        autoPlayNextEpisodeEnabled,
         nextEpisodeCardDismissed,
     ) {
         val shouldShow = nextEpisodeInfo != null && !nextEpisodeCardDismissed && !playbackSnapshot.discExtraPlaying &&
             isAtNextEpisodeThreshold()
         if (nextEpisodeAutoPlayAutomatic &&
-            (!shouldShow || !playerSettingsUiState.streamAutoPlayNextEpisodeEnabled)
+            (!shouldShow || !autoPlayNextEpisodeEnabled)
         ) {
             cancelNextEpisodeAutoPlay()
         }
         if (shouldShow && !showNextEpisodeCard) {
             showNextEpisodeCard = true
-            val autoPlayNextEpisode = playerSettingsUiState.streamAutoPlayNextEpisodeEnabled
+            val autoPlayNextEpisode = autoPlayNextEpisodeEnabled
             val nextEpisodeHasAired = nextEpisodeInfo?.hasAired == true
             when {
                 // Only the party host advances episodes, so guests get neither autoplay nor the prompt.

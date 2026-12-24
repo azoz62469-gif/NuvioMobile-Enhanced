@@ -13,6 +13,7 @@ data class StreamReleaseContext(
     val country: String? = null,
     val seasonNumber: Int? = null,
     val episodeNumber: Int? = null,
+    val isSeries: Boolean = true,
 ) {
     val isTurkishContent: Boolean
         get() {
@@ -25,6 +26,9 @@ data class StreamReleaseContext(
     private companion object {
         val TURKISH_COUNTRY_MARKERS = listOf("turkey", "turkiye", "türkiye")
     }
+
+    val isTurkishSeries: Boolean
+        get() = isTurkishContent && isSeries
 }
 
 internal fun MetaDetails.toStreamReleaseContext(): StreamReleaseContext =
@@ -33,16 +37,20 @@ internal fun MetaDetails.toStreamReleaseContext(): StreamReleaseContext =
         originalTitle = originalTitle,
         originalLanguage = language,
         country = country,
+        isSeries = type.equals("series", ignoreCase = true),
     )
 
 internal fun StreamReleaseContext?.forEpisode(season: Int?, episode: Int?): StreamReleaseContext? =
     this?.copy(seasonNumber = season, episodeNumber = episode)
 
+internal fun StreamReleaseContext?.allowsTurkishSeriesAutomation(): Boolean =
+    this?.isTurkishSeries == true
+
 /**
  * Shared source gate for Turkish titles.
  *
- * SHAHID-tagged releases are always hidden while the preference is on. For Turkish content the
- * gate also removes:
+ * It applies only to Turkish series, so movies and every other show keep their normal sources.
+ * For those Turkish series it removes:
  * - Russian-only audio releases (for example `rus.profes` or `Rus.Eng`);
  * - wrong-show matches returned under the same id (for example The Pitt for The Pit / Cukur);
  * - SHAHID's offset episode numbering (for example S01E101 when S01E01 was requested).
@@ -51,9 +59,8 @@ internal fun StreamItem.isHiddenByOriginalAudioFilter(
     context: StreamReleaseContext?,
     enabled: Boolean,
 ): Boolean {
-    if (!enabled) return false
+    if (!enabled || context?.isTurkishSeries != true) return false
     if (isShahidCutRelease()) return true
-    if (context?.isTurkishContent != true) return false
     return isRussianOnlyAudioRelease() ||
         isShahidOffsetEpisodeRelease(context) ||
         isDifferentShowRelease(context)

@@ -20,6 +20,7 @@ import com.nuvio.app.features.streams.BingeGroupCacheRepository
 import com.nuvio.app.features.streams.StreamItem
 import com.nuvio.app.features.streams.StreamReleaseContext
 import com.nuvio.app.features.streams.StreamSourcePrefillSelector
+import com.nuvio.app.features.streams.allowsTurkishSeriesAutomation
 import com.nuvio.app.features.streams.forEpisode
 import com.nuvio.app.features.streams.runCatchingUnlessCancelled
 import com.nuvio.app.features.streams.toStreamReleaseContext
@@ -147,6 +148,23 @@ internal class SmartPendingDeletionTracker {
     }
 }
 
+private fun isTurkishSeriesSmartDownload(contentType: String, parentMetaId: String): Boolean {
+    val type = contentType.ifBlank { "series" }
+    if (!type.equals("series", ignoreCase = true)) return false
+    return MetaDetailsRepository.peek(type, parentMetaId)
+        ?.toStreamReleaseContext()
+        ?.allowsTurkishSeriesAutomation() == true
+}
+
+private fun filterTurkishSeriesDownloadIds(ids: List<String>): List<String> {
+    if (ids.isEmpty()) return ids
+    val itemsById = DownloadsRepository.uiState.value.items.associateBy { it.id }
+    return ids.filter { id ->
+        val item = itemsById[id] ?: return@filter false
+        isTurkishSeriesSmartDownload(item.parentMetaType, item.parentMetaId)
+    }
+}
+
 object SmartDownloadsManager {
     private data class PendingNextEpisodeRequest(
         val showKey: String,
@@ -247,7 +265,7 @@ object SmartDownloadsManager {
             scheduledExitFlushJob?.cancel()
             scheduledExitFlushJob = null
             pendingDeletions.drainExcept(enteringDownloadId, autoDeleteEnabled)
-        }
+        }.let(::filterTurkishSeriesDownloadIds)
         if (idsToDelete.isNotEmpty()) {
             DownloadsRepository.cancelDownloads(idsToDelete)
         }
@@ -279,7 +297,7 @@ object SmartDownloadsManager {
             }
             scheduledExitFlushJob = null
             pendingDeletions.drainAll(autoDeleteEnabled)
-        }
+        }.let(::filterTurkishSeriesDownloadIds)
         if (idsToDelete.isNotEmpty()) {
             DownloadsRepository.cancelDownloads(idsToDelete)
         }
@@ -337,6 +355,7 @@ object SmartDownloadsManager {
         val currentSettings = settings.value
         if (!currentSettings.isEnabled) return
         if (season == null || episode == null) return
+        if (!isTurkishSeriesSmartDownload(contentType, parentMetaId)) return
 
         val completedDownload = if (isLocalDownloadSourceUrl(sourceUrl)) {
             findCompletedDownloadInMemory(
@@ -468,6 +487,10 @@ object SmartDownloadsManager {
 
                 val parentMetaId = request.parentMetaId
                 val contentType = request.contentType.ifBlank { "series" }
+                if (!isTurkishSeriesSmartDownload(contentType, parentMetaId)) {
+                    outcome = SmartNextAttemptOutcome.NO_NEXT_EPISODE
+                    return
+                }
                 val (storedMeta, peekedMeta, initialItems) = withContext(Dispatchers.Main.immediate) {
                     val items = DownloadsRepository.uiState.value.items
                     val showDownloads = items.filter { it.parentMetaId == parentMetaId }
