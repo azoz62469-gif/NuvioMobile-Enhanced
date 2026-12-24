@@ -53,6 +53,7 @@ object StreamAutoPlaySelector {
         bingeGroupOnly: Boolean = false,
         debridEnabled: Boolean = true,
         activeResolverProviderId: String? = null,
+        hideShahidCuts: Boolean = SmartStreamSettingsRepository.state.value.hideShahidCuts,
     ): StreamItem? =
         evaluateAutoPlayStream(
             streams = streams,
@@ -67,6 +68,7 @@ object StreamAutoPlaySelector {
             bingeGroupOnly = bingeGroupOnly,
             debridEnabled = debridEnabled,
             activeResolverProviderId = activeResolverProviderId,
+            hideShahidCuts = hideShahidCuts,
         ).stream
 
     fun evaluateAutoPlayStream(
@@ -82,13 +84,16 @@ object StreamAutoPlaySelector {
         bingeGroupOnly: Boolean = false,
         debridEnabled: Boolean = true,
         activeResolverProviderId: String? = null,
+        hideShahidCuts: Boolean = SmartStreamSettingsRepository.state.value.hideShahidCuts,
     ): StreamAutoPlayEvaluation {
         if (streams.isEmpty()) return StreamAutoPlayEvaluation()
+        val playableStreams = if (hideShahidCuts) streams.filterNot { it.isShahidCutRelease() } else streams
+        if (playableStreams.isEmpty()) return StreamAutoPlayEvaluation()
 
         val sourceScopedStreams = when (source) {
-            StreamAutoPlaySource.ALL_SOURCES -> streams
-            StreamAutoPlaySource.INSTALLED_ADDONS_ONLY -> streams.filter { it.serverTarget != null || it.addonName in installedAddonNames }
-            StreamAutoPlaySource.ENABLED_PLUGINS_ONLY -> streams.filter { it.addonName !in installedAddonNames }
+            StreamAutoPlaySource.ALL_SOURCES -> playableStreams
+            StreamAutoPlaySource.INSTALLED_ADDONS_ONLY -> playableStreams.filter { it.serverTarget != null || it.addonName in installedAddonNames }
+            StreamAutoPlaySource.ENABLED_PLUGINS_ONLY -> playableStreams.filter { it.addonName !in installedAddonNames }
         }
         val candidateStreams = sourceScopedStreams.filter { stream ->
             val isAddonStream = stream.addonName in installedAddonNames

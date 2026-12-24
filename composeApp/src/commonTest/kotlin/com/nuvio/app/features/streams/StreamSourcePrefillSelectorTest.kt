@@ -120,4 +120,35 @@ class StreamSourcePrefillSelectorTest {
             )?.stream?.name,
         )
     }
+
+    @Test fun `hides SHAHID cut releases so the original Turkish episode is picked`() {
+        val shahidCut = stream("1080p SHAHID WEB-DL", 20_000_000)
+        val original = stream("1080p GAIN Web-DL", 90_000_000)
+
+        assertEquals(
+            "1080p GAIN Web-DL",
+            StreamSourcePrefillSelector.selectForBatch(
+                streams = listOf(shahidCut, original),
+                preferredResolution = DownloadPreferredResolution.P1080,
+                smartSettings = SmartStreamSettings(),
+                device = device,
+            )?.stream?.name,
+        )
+    }
+
+    @Test fun `detects SHAHID tagged releases from name title or description`() {
+        val named = stream("1080p SHAHID WEB-DL", 20_000_000)
+        val titled = StreamItem(
+            name = "1080p WEB-DL",
+            title = "The.Pit.S01E022.1080p.SHAHID.WEB-DL.DUAL.AAC2.0.H.264-47SOUL.mkv",
+            url = "https://example.test/episode.mkv",
+            addonName = "Test",
+            addonId = "test",
+        )
+        val original = stream("1080p GAIN Web-DL", 90_000_000)
+
+        assertEquals(true, named.isShahidCutRelease())
+        assertEquals(true, titled.isShahidCutRelease())
+        assertEquals(false, original.isShahidCutRelease())
+    }
 }

@@ -48,6 +48,7 @@ internal object StreamSourcePrefillSelector {
     ): StreamSelectionResult? {
         val candidates = streams
             .filter(::isDownloadCapable)
+            .filterNot { smartSettings?.hideShahidCuts == true && it.isShahidCutRelease() }
             .mapIndexed { index, stream ->
                 Candidate(
                     index = index,

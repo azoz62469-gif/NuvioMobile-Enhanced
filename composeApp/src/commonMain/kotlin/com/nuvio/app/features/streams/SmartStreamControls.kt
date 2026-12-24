@@ -841,6 +841,13 @@ internal fun SmartStreamPreferencesSheet(onDismiss: () -> Unit) {
                 checked = settings.rememberChoices,
                 onCheckedChange = { checked -> SmartStreamSettingsRepository.update { it.copy(rememberChoices = checked) } },
             )
+            GroupDivider()
+            SwitchRow(
+                title = stringResource(Res.string.smart_streams_hide_shahid_title),
+                subtitle = stringResource(Res.string.smart_streams_hide_shahid_description),
+                checked = settings.hideShahidCuts,
+                onCheckedChange = { checked -> SmartStreamSettingsRepository.update { it.copy(hideShahidCuts = checked) } },
+            )
         }
         SmartFilterSections(filters = settings.filters, labels = labels)
         SecondaryButton(

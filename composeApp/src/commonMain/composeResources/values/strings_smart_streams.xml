@@ -16,6 +16,8 @@
     <string name="smart_streams_showing_low_quality">Showing low quality</string>
     <string name="smart_streams_hide_low_quality">Hide low quality</string>
     <string name="smart_streams_hide_low_quality_description">CAM, telesync and screener copies</string>
+    <string name="smart_streams_hide_shahid_title">Hide SHAHID cut releases</string>
+    <string name="smart_streams_hide_shahid_description">Hide SHAHID-tagged releases (the short cut) so Turkish series play the original broadcast episodes.</string>
     <string name="smart_streams_sort_title">Sort streams</string>
     <string name="smart_streams_remember">Use for every title</string>
     <string name="smart_streams_remember_description">Remember this sort and your filters next time</string>
