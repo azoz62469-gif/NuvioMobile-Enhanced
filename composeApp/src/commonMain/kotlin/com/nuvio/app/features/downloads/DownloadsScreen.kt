@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Settings
 import com.nuvio.app.core.ui.nuvio
@@ -100,6 +103,9 @@ fun DownloadsScreen(
     var selectedShowId by rememberSaveable(initialShowId) { mutableStateOf(initialShowId) }
     var actionsItemId by rememberSaveable { mutableStateOf<String?>(null) }
     var deleteItemId by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectionMode by rememberSaveable { mutableStateOf(false) }
+    var selectedIds by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var pendingDeleteIds by rememberSaveable { mutableStateOf(listOf<String>()) }
     val speeds = rememberDownloadSpeeds(uiState.items)
     val watchStatusOf = remember(watchProgressState, watchedState) {
         { item: DownloadItem -> item.watchStatus(watchProgressState) }
@@ -111,53 +117,151 @@ fun DownloadsScreen(
     }
     val onOpenActions: (DownloadItem) -> Unit = { actionsItemId = it.id }
 
+    val itemIds = remember(uiState.items) { uiState.items.map { it.id }.toSet() }
+    val selectedIdSet = remember(selectedIds, itemIds) { selectedIds.filter { it in itemIds }.toSet() }
+    val selectableIds = remember(selectedShowId, uiState.items, itemIds) {
+        val showId = selectedShowId
+        if (showId == null) {
+            itemIds
+        } else {
+            uiState.items.filter { it.isEpisode && it.parentMetaId == showId }.map { it.id }.toSet()
+        }
+    }
+    val allSelectableSelected = selectableIds.isNotEmpty() && selectableIds.all { it in selectedIdSet }
+    val endSelection: () -> Unit = {
+        selectionMode = false
+        selectedIds = emptyList()
+    }
+    val startSelection: (Set<String>) -> Unit = { ids ->
+        selectionMode = true
+        selectedIds = ids.toList()
+    }
+    val toggleSelection: (Set<String>) -> Unit = { ids ->
+        val updated = toggleDownloadSelection(selectedIdSet, ids)
+        selectedIds = updated.toList()
+        if (updated.isEmpty()) selectionMode = false
+    }
+
     val openFolderLabel = stringResource(Res.string.downloads_open_directory)
     val openFolderFailedText = stringResource(Res.string.downloads_open_directory_failed)
     val settingsLabel = stringResource(Res.string.compose_settings_page_root)
+    val selectLabel = stringResource(Res.string.downloads_select)
+    val selectAllLabel = stringResource(Res.string.downloads_select_all)
+    val deselectAllLabel = stringResource(Res.string.downloads_action_deselect)
+    val deleteLabel = stringResource(Res.string.action_delete)
+    val closeLabel = stringResource(Res.string.action_close)
     val showsSettingsAction = selectedShowId == null && onOpenSettings != null
     NativeToolbarActionsEffect(
         owner = nativeToolbarOwner,
         actions = buildList {
-            add(NativeToolbarAction(id = "folder", systemImage = "folder", label = openFolderLabel))
-            if (showsSettingsAction) {
-                add(NativeToolbarAction(id = "settings", systemImage = "gearshape", label = settingsLabel))
+            if (selectionMode) {
+                add(
+                    NativeToolbarAction(
+                        id = "select_all",
+                        systemImage = "checklist",
+                        label = if (allSelectableSelected) deselectAllLabel else selectAllLabel,
+                    ),
+                )
+                add(NativeToolbarAction(id = "delete_selected", systemImage = "trash", label = deleteLabel))
+                add(NativeToolbarAction(id = "close_selection", systemImage = "xmark", label = closeLabel))
+            } else {
+                add(NativeToolbarAction(id = "folder", systemImage = "folder", label = openFolderLabel))
+                if (selectedShowId == null && uiState.items.isNotEmpty()) {
+                    add(NativeToolbarAction(id = "select", systemImage = "checklist", label = selectLabel))
+                }
+                if (showsSettingsAction) {
+                    add(NativeToolbarAction(id = "settings", systemImage = "gearshape", label = settingsLabel))
+                }
             }
         },
         onAction = { actionId ->
             when (actionId) {
                 "folder" -> if (!DownloadsPlatformDownloader.openDownloadsDirectory()) NuvioToastController.show(openFolderFailedText)
                 "settings" -> onOpenSettings?.invoke()
+                "select" -> startSelection(emptySet())
+                "select_all" -> selectedIds = if (allSelectableSelected) emptyList() else selectableIds.toList()
+                "delete_selected" -> if (selectedIdSet.isNotEmpty()) pendingDeleteIds = selectedIdSet.toList()
+                "close_selection" -> endSelection()
             }
         },
     )
 
-    PlatformBackHandler(enabled = selectedShowId != null && onBackFromShow == null) {
+    PlatformBackHandler(enabled = selectionMode) {
+        endSelection()
+    }
+    PlatformBackHandler(enabled = !selectionMode && selectedShowId != null && onBackFromShow == null) {
         selectedShowId = null
     }
 
     NuvioScreen {
         stickyHeader {
             NuvioScreenHeader(
-                title = if (selectedShowId == null) {
-                    stringResource(Res.string.compose_settings_root_downloads_title)
-                } else {
-                    selectedShowTitle ?: stringResource(Res.string.downloads_show_downloads)
+                title = when {
+                    selectionMode -> stringResource(Res.string.downloads_selected_count, selectedIdSet.size)
+                    selectedShowId == null -> stringResource(Res.string.compose_settings_root_downloads_title)
+                    else -> selectedShowTitle ?: stringResource(Res.string.downloads_show_downloads)
                 },
-                onBack = if (selectedShowId != null) {
-                    { onBackFromShow?.invoke() ?: run { selectedShowId = null } }
-                } else {
-                    onBack
+                onBack = when {
+                    selectionMode -> endSelection
+                    selectedShowId != null -> {
+                        { onBackFromShow?.invoke() ?: run { selectedShowId = null } }
+                    }
+                    else -> onBack
                 },
                 actions = {
                     if (nativeToolbarOwner != null) return@NuvioScreenHeader
-                    OpenDownloadsFolderButton(tint = MaterialTheme.nuvio.colors.textPrimary)
-                    if (selectedShowId == null && onOpenSettings != null) {
-                        IconButton(onClick = onOpenSettings) {
+                    if (selectionMode) {
+                        IconButton(
+                            onClick = {
+                                selectedIds = if (allSelectableSelected) emptyList() else selectableIds.toList()
+                            },
+                        ) {
                             Icon(
-                                imageVector = Icons.Rounded.Settings,
-                                contentDescription = stringResource(Res.string.compose_settings_page_root),
+                                imageVector = Icons.Rounded.Checklist,
+                                contentDescription = if (allSelectableSelected) deselectAllLabel else selectAllLabel,
                                 tint = MaterialTheme.nuvio.colors.textPrimary,
                             )
+                        }
+                        IconButton(
+                            onClick = { if (selectedIdSet.isNotEmpty()) pendingDeleteIds = selectedIdSet.toList() },
+                            enabled = selectedIdSet.isNotEmpty(),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Delete,
+                                contentDescription = deleteLabel,
+                                tint = if (selectedIdSet.isNotEmpty()) {
+                                    MaterialTheme.nuvio.colors.danger
+                                } else {
+                                    MaterialTheme.nuvio.colors.textMuted
+                                },
+                            )
+                        }
+                        IconButton(onClick = endSelection) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = closeLabel,
+                                tint = MaterialTheme.nuvio.colors.textPrimary,
+                            )
+                        }
+                    } else {
+                        OpenDownloadsFolderButton(tint = MaterialTheme.nuvio.colors.textPrimary)
+                        if (selectedShowId == null && uiState.items.isNotEmpty()) {
+                            IconButton(onClick = { startSelection(emptySet()) }) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Checklist,
+                                    contentDescription = selectLabel,
+                                    tint = MaterialTheme.nuvio.colors.textPrimary,
+                                )
+                            }
+                        }
+                        if (selectedShowId == null && onOpenSettings != null) {
+                            IconButton(onClick = onOpenSettings) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Settings,
+                                    contentDescription = stringResource(Res.string.compose_settings_page_root),
+                                    tint = MaterialTheme.nuvio.colors.textPrimary,
+                                )
+                            }
                         }
                     }
                 },
@@ -175,6 +279,10 @@ fun DownloadsScreen(
                     onNavigateToShow?.invoke(item.parentMetaId, item.title) ?: run { selectedShowId = item.parentMetaId }
                 },
                 onOpenActions = onOpenActions,
+                selectionMode = selectionMode,
+                selectedIds = selectedIdSet,
+                onStartSelection = startSelection,
+                onToggleSelection = toggleSelection,
             )
         } else {
             downloadsShowContent(
@@ -185,6 +293,10 @@ fun DownloadsScreen(
                 watchStatusOf = watchStatusOf,
                 onPlay = onOpenDownload,
                 onOpenActions = onOpenActions,
+                selectionMode = selectionMode,
+                selectedIds = selectedIdSet,
+                onStartSelection = startSelection,
+                onToggleSelection = toggleSelection,
             )
         }
     }
@@ -211,6 +323,18 @@ fun DownloadsScreen(
             onDismiss = { deleteItemId = null },
         )
     }
+
+    if (pendingDeleteIds.isNotEmpty()) {
+        DownloadDeleteConfirmation(
+            count = pendingDeleteIds.size,
+            onConfirm = {
+                DownloadsRepository.cancelDownloads(pendingDeleteIds)
+                pendingDeleteIds = emptyList()
+                endSelection()
+            },
+            onDismiss = { pendingDeleteIds = emptyList() },
+        )
+    }
 }
 
 private fun LazyListScope.downloadsRootContent(
@@ -220,6 +344,10 @@ private fun LazyListScope.downloadsRootContent(
     onPlay: (DownloadItem) -> Unit,
     onOpenShow: (DownloadItem) -> Unit,
     onOpenActions: (DownloadItem) -> Unit,
+    selectionMode: Boolean = false,
+    selectedIds: Set<String> = emptySet(),
+    onStartSelection: (Set<String>) -> Unit = {},
+    onToggleSelection: (Set<String>) -> Unit = {},
 ) {
     if (items.isEmpty()) {
         item(key = "empty") {
@@ -272,6 +400,10 @@ private fun LazyListScope.downloadsRootContent(
                 inShowPage = false,
                 onToggle = item::toggleTransfer,
                 onOpenActions = { onOpenActions(item) },
+                selectionMode = selectionMode,
+                selected = item.id in selectedIds,
+                onToggleSelection = { onToggleSelection(setOf(item.id)) },
+                onStartSelection = { onStartSelection(setOf(item.id)) },
             )
         }
     }
@@ -287,14 +419,25 @@ private fun LazyListScope.downloadsRootContent(
                     watchStatus = watchStatusOf(entry.item),
                     onPlay = { onPlay(entry.item) },
                     onOpenActions = { onOpenActions(entry.item) },
+                    selectionMode = selectionMode,
+                    selected = entry.item.id in selectedIds,
+                    onToggleSelection = { onToggleSelection(setOf(entry.item.id)) },
+                    onStartSelection = { onStartSelection(setOf(entry.item.id)) },
                 )
-                is DownloadedEntry.Show -> DownloadedShowRow(
-                    cover = entry.episodes.first(),
-                    episodeCount = entry.episodes.size,
-                    sizeBytes = entry.episodes.sumOf { it.sizeOnDiskBytes },
-                    downloadingCount = entry.downloadingCount,
-                    onOpen = { onOpenShow(entry.episodes.first()) },
-                )
+                is DownloadedEntry.Show -> {
+                    val episodeIds = entry.episodes.mapTo(mutableSetOf()) { it.id }
+                    DownloadedShowRow(
+                        cover = entry.episodes.first(),
+                        episodeCount = entry.episodes.size,
+                        sizeBytes = entry.episodes.sumOf { it.sizeOnDiskBytes },
+                        downloadingCount = entry.downloadingCount,
+                        onOpen = { onOpenShow(entry.episodes.first()) },
+                        selectionMode = selectionMode,
+                        selected = episodeIds.isNotEmpty() && episodeIds.all { it in selectedIds },
+                        onToggleSelection = { onToggleSelection(episodeIds) },
+                        onStartSelection = { onStartSelection(episodeIds) },
+                    )
+                }
             }
         }
     }
@@ -313,6 +456,10 @@ private fun LazyListScope.downloadsShowContent(
     watchStatusOf: (DownloadItem) -> DownloadWatchStatus,
     onPlay: (DownloadItem) -> Unit,
     onOpenActions: (DownloadItem) -> Unit,
+    selectionMode: Boolean = false,
+    selectedIds: Set<String> = emptySet(),
+    onStartSelection: (Set<String>) -> Unit = {},
+    onToggleSelection: (Set<String>) -> Unit = {},
 ) {
     if (episodes.isEmpty()) {
         item(key = "empty") {
@@ -357,6 +504,10 @@ private fun LazyListScope.downloadsShowContent(
                         watchStatus = watchStatusOf(item),
                         onPlay = { onPlay(item) },
                         onOpenActions = { onOpenActions(item) },
+                        selectionMode = selectionMode,
+                        selected = item.id in selectedIds,
+                        onToggleSelection = { onToggleSelection(setOf(item.id)) },
+                        onStartSelection = { onStartSelection(setOf(item.id)) },
                     )
                 } else {
                     ActiveDownloadRow(
@@ -365,6 +516,10 @@ private fun LazyListScope.downloadsShowContent(
                         inShowPage = true,
                         onToggle = item::toggleTransfer,
                         onOpenActions = { onOpenActions(item) },
+                        selectionMode = selectionMode,
+                        selected = item.id in selectedIds,
+                        onToggleSelection = { onToggleSelection(setOf(item.id)) },
+                        onStartSelection = { onStartSelection(setOf(item.id)) },
                     )
                 }
             }

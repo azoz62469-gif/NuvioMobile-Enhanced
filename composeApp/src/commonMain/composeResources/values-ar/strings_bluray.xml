@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_disc_titles">عناوين القرص</string>
+    <string name="player_disc_titles_count">عناوين القرص (%1$d)</string>
+    <string name="player_disc_title_feature">الفيلم الرئيسي · %1$s</string>
+    <string name="player_disc_title_extra">إضافي · %1$s</string>
+    <string name="player_disc_title_clip">%1$d مقطع</string>
+    <string name="player_disc_title_clips">%1$d مقاطع</string>
+    <string name="player_disc_title_audio">الصوت %1$s</string>
+    <string name="player_disc_title_subtitles">الترجمة %1$s</string>
+    <string name="player_disc_title_failed">تعذر تشغيل هذا العنوان</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subtitle_background_per_line">خلفية لكل سطر</string>
+    <string name="subtitle_background_per_line_description">ملاءمة الخلفية لكل سطر نص بدلًا من صندوق واحد حول الترجمة كاملة.</string>
+</resources>

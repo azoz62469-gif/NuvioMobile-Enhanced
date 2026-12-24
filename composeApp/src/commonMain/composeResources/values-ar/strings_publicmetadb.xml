@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracking_source_publicmetadb">PublicMetaDB</string>
+    <string name="settings_publicmetadb_library_description">قائمة المشاهدة والقوائم المخصصة في PublicMetaDB.</string>
+    <string name="settings_publicmetadb_progress_description">«متابعة المشاهدة» و«التالي» من نقاط الاستئناف وسجل المشاهدة في PublicMetaDB.</string>
+    <string name="library_publicmetadb_title">مكتبة PublicMetaDB</string>
+    <string name="library_publicmetadb_load_failed">تعذر تحميل مكتبة PublicMetaDB</string>
+    <string name="library_publicmetadb_empty_title">مكتبة PublicMetaDB فارغة</string>
+    <string name="library_publicmetadb_empty_message">أضف أفلامًا ومسلسلات إلى قوائم PublicMetaDB لرؤيتها هنا.</string>
+    <string name="settings_publicmetadb_connect">ربط PublicMetaDB</string>
+    <string name="settings_publicmetadb_connected_as">متصل بمفتاح ينتهي بـ %1$s</string>
+    <string name="settings_publicmetadb_connected_description">مزامنة قوائمك وسجل المشاهدة والتقييمات والاسكرابل و«متابعة المشاهدة» مع PublicMetaDB.</string>
+    <string name="settings_publicmetadb_sign_in_description">اربط PublicMetaDB بمفتاح API لمزامنة القوائم وسجل المشاهدة والتقييمات والاسكرابل و«متابعة المشاهدة».</string>
+    <string name="settings_publicmetadb_finish_sign_in">إكمال الربط</string>
+    <string name="settings_publicmetadb_approval_description">أدخل مفتاح API الخاص بـ PublicMetaDB لإكمال الربط.</string>
+    <string name="settings_publicmetadb_open_login">إدخال مفتاح API</string>
+    <string name="settings_publicmetadb_disconnect">قطع اتصال PublicMetaDB</string>
+    <string name="settings_publicmetadb_missing_credentials">اتصال PublicMetaDB غير متاح في هذا البناء.</string>
+    <string name="settings_publicmetadb_sync_now">مزامنة الآن</string>
+    <string name="settings_publicmetadb_visit">زيارة PublicMetaDB</string>
+    <string name="settings_publicmetadb_disconnect_description">إيقاف إرسال تحديثات المشاهدة من هذا الملف الشخصي ونسيان مفتاح API. تبقى قوائم PublicMetaDB وسجلّه كما هي.</string>
+    <string name="settings_publicmetadb_account_fallback">مفتاح API الخاص بك</string>
+    <string name="settings_publicmetadb_syncing">جارٍ مزامنة قوائم PublicMetaDB…</string>
+    <string name="settings_publicmetadb_last_synced">آخر مزامنة %1$s</string>
+    <string name="settings_publicmetadb_api_key_title">ربط PublicMetaDB</string>
+    <string name="settings_publicmetadb_api_key_description">أنشئ مفتاح API في PublicMetaDB ضمن الإعدادات ← API ثم الصقه هنا. يبدأ المفتاح عادةً بـ pm-.</string>
+    <string name="settings_publicmetadb_api_key_label">مفتاح API</string>
+    <string name="settings_publicmetadb_get_api_key">الحصول على مفتاح API</string>
+    <string name="settings_publicmetadb_connect_action">ربط</string>
+    <string name="settings_publicmetadb_missing_key">أدخل مفتاح PublicMetaDB API الخاص بك.</string>
+    <string name="settings_publicmetadb_invalid_key">لم يقبل PublicMetaDB مفتاح API هذا. تحقق منه وحاول مرة أخرى.</string>
+    <string name="settings_publicmetadb_request_failed">تعذر الوصول إلى PublicMetaDB. حاول مرة أخرى.</string>
+    <string name="settings_publicmetadb_rate_limited">تم بلوغ حد طلبات PublicMetaDB. حاول مرة أخرى قريبًا.</string>
+    <string name="settings_publicmetadb_blocked">حجب PublicMetaDB هذا الطلب. حاول مرة أخرى لاحقًا.</string>
+    <string name="settings_publicmetadb_auth_revoked">مفتاح PublicMetaDB API لم يعد صالحًا. اربط مجددًا بمفتاح جديد.</string>
+    <string name="settings_publicmetadb_unavailable">تعذرت المزامنة مع PublicMetaDB. حاول مرة أخرى.</string>
+</resources>

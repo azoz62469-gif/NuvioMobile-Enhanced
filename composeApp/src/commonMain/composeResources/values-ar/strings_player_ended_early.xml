@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_stream_ended_early">توقف التشغيل وتعذرت المتابعة من حيث توقفت. تم حفظ تقدمك. حاول مرة أخرى أو اختر مصدرًا مختلفًا.</string>
+</resources>

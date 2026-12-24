@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracking_source_wetrakr">WeTrakr</string>
+    <string name="settings_wetrakr_library_description">قوائم WeTrakr: Planning وWatching وWaiting وWatched وPaused وDropped.</string>
+    <string name="settings_wetrakr_progress_description">«متابعة المشاهدة» و«التالي» من تشغيل WeTrakr والحلقات المشاهدة.</string>
+    <string name="library_wetrakr_title">مكتبة WeTrakr</string>
+    <string name="library_wetrakr_load_failed">تعذر تحميل مكتبة WeTrakr</string>
+    <string name="library_wetrakr_empty_title">مكتبة WeTrakr فارغة</string>
+    <string name="library_wetrakr_empty_message">أضف أفلامًا ومسلسلات إلى قوائم WeTrakr لرؤيتها هنا.</string>
+    <string name="settings_wetrakr_connect">ربط WeTrakr</string>
+    <string name="settings_wetrakr_connected_as">متصل باسم %1$s</string>
+    <string name="settings_wetrakr_connected_description">مزامنة قوائمك وسجل المشاهدة والتقييمات والاسكرابل و«متابعة المشاهدة» مع WeTrakr.</string>
+    <string name="settings_wetrakr_sign_in_description">اربط WeTrakr لمزامنة قوائمك وسجل المشاهدة والتقييمات والاسكرابل و«متابعة المشاهدة».</string>
+    <string name="settings_wetrakr_finish_sign_in">إكمال تسجيل الدخول</string>
+    <string name="settings_wetrakr_approval_description">افتح صفحة تفعيل WeTrakr وأدخل هذا الرمز. يتصل نوفيو تلقائيًا بعد موافقتك.</string>
+    <string name="settings_wetrakr_open_login">فتح صفحة التفعيل</string>
+    <string name="settings_wetrakr_disconnect">قطع اتصال WeTrakr</string>
+    <string name="settings_wetrakr_missing_credentials">اتصال WeTrakr غير متاح في هذا البناء.</string>
+    <string name="settings_wetrakr_sync_now">مزامنة الآن</string>
+    <string name="settings_wetrakr_visit">زيارة WeTrakr</string>
+    <string name="settings_wetrakr_disconnect_description">إيقاف إرسال تحديثات المشاهدة من هذا الملف الشخصي. تبقى قوائم WeTrakr وسجلّه كما هي.</string>
+    <string name="settings_wetrakr_account_fallback">مستخدم WeTrakr</string>
+    <string name="settings_wetrakr_syncing">جارٍ مزامنة قوائم WeTrakr…</string>
+    <string name="settings_wetrakr_last_synced">آخر مزامنة %1$s</string>
+    <string name="settings_wetrakr_auth_denied">رُفض الاتصال. حاول مرة أخرى لربط حسابك.</string>
+    <string name="settings_wetrakr_auth_expired">انتهت صلاحية رمز التفعيل. حاول مجددًا للحصول على رمز جديد.</string>
+    <string name="settings_wetrakr_auth_failed">تعذر الوصول إلى WeTrakr لبدء تسجيل الدخول. حاول مرة أخرى.</string>
+    <string name="settings_wetrakr_auth_rate_limited">محاولات دخول كثيرة جدًا. انتظر 15 دقيقة وحاول مرة أخرى.</string>
+    <string name="settings_wetrakr_app_suspended">أوقف WeTrakr هذا التطبيق مؤقتًا. حاول مرة أخرى لاحقًا.</string>
+    <string name="settings_wetrakr_auth_revoked">انتهت صلاحية اتصال WeTrakr أو أُلغي. اربط مجددًا لاستئناف المزامنة.</string>
+    <string name="settings_wetrakr_unavailable">تعذرت المزامنة مع WeTrakr. حاول مرة أخرى.</string>
+    <string name="settings_wetrakr_rate_limited">تم بلوغ حد طلبات WeTrakr. ستستأنف المزامنة قريبًا.</string>
+    <string name="settings_wetrakr_plan_limit">يتطلب هذا اشتراك WeTrakr VIP أو يتجاوز حدود خطتك.</string>
+</resources>

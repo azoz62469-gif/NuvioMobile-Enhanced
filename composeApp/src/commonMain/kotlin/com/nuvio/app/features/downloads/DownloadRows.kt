@@ -16,6 +16,7 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,6 +66,10 @@ internal fun ActiveDownloadRow(
     inShowPage: Boolean,
     onToggle: () -> Unit,
     onOpenActions: () -> Unit,
+    selectionMode: Boolean = false,
+    selected: Boolean = false,
+    onToggleSelection: (() -> Unit)? = null,
+    onStartSelection: (() -> Unit)? = null,
 ) {
     val tokens = MaterialTheme.nuvio
     val progress by animateFloatAsState(targetValue = item.progressFraction, label = "downloadProgress")
@@ -76,8 +81,18 @@ internal fun ActiveDownloadRow(
         },
         title = if (inShowPage) item.episodeDisplayTitle() else item.title,
         subtitle = if (inShowPage) null else item.episodeLabel(),
-        onClick = onOpenActions,
-        onLongClick = onOpenActions,
+        onClick = if (selectionMode) {
+            { onToggleSelection?.invoke() }
+        } else {
+            onOpenActions
+        },
+        onLongClick = if (selectionMode) {
+            { onToggleSelection?.invoke() }
+        } else {
+            { onStartSelection?.invoke() ?: onOpenActions() }
+        },
+        selectionMode = selectionMode,
+        selected = selected,
         footer = {
             if (item.status == DownloadStatus.Failed) {
                 StatusText(
@@ -98,7 +113,9 @@ internal fun ActiveDownloadRow(
             }
         },
         trailing = {
-            TransferButton(item = item, progress = progress, onClick = onToggle)
+            if (!selectionMode) {
+                TransferButton(item = item, progress = progress, onClick = onToggle)
+            }
         },
     )
 }
@@ -109,6 +126,10 @@ internal fun DownloadedMovieRow(
     watchStatus: DownloadWatchStatus,
     onPlay: () -> Unit,
     onOpenActions: () -> Unit,
+    selectionMode: Boolean = false,
+    selected: Boolean = false,
+    onToggleSelection: (() -> Unit)? = null,
+    onStartSelection: (() -> Unit)? = null,
 ) {
     DownloadRow(
         artwork = {
@@ -119,13 +140,25 @@ internal fun DownloadedMovieRow(
             stringResource(Res.string.media_movie),
             formatBytes(item.sizeOnDiskBytes),
         ).joinToString(DownloadTextSeparator),
-        onClick = onPlay,
-        onLongClick = onOpenActions,
+        onClick = if (selectionMode) {
+            { onToggleSelection?.invoke() }
+        } else {
+            onPlay
+        },
+        onLongClick = if (selectionMode) {
+            { onToggleSelection?.invoke() }
+        } else {
+            { onStartSelection?.invoke() ?: onOpenActions() }
+        },
+        selectionMode = selectionMode,
+        selected = selected,
         footer = {
             watchStatusText(watchStatus)?.let { StatusText(text = it) }
         },
         trailing = {
-            MoreActionsButton(onClick = onOpenActions)
+            if (!selectionMode) {
+                MoreActionsButton(onClick = onOpenActions)
+            }
         },
     )
 }
@@ -137,6 +170,10 @@ internal fun DownloadedShowRow(
     sizeBytes: Long,
     downloadingCount: Int,
     onOpen: () -> Unit,
+    selectionMode: Boolean = false,
+    selected: Boolean = false,
+    onToggleSelection: (() -> Unit)? = null,
+    onStartSelection: (() -> Unit)? = null,
 ) {
     val tokens = MaterialTheme.nuvio
     DownloadRow(
@@ -149,20 +186,32 @@ internal fun DownloadedShowRow(
             pluralStringResource(Res.plurals.downloads_episodes, episodeCount, episodeCount),
             formatBytes(sizeBytes),
         ).joinToString(DownloadTextSeparator),
-        onClick = onOpen,
-        onLongClick = null,
+        onClick = if (selectionMode) {
+            { onToggleSelection?.invoke() }
+        } else {
+            onOpen
+        },
+        onLongClick = if (selectionMode) {
+            { onToggleSelection?.invoke() }
+        } else {
+            onStartSelection
+        },
+        selectionMode = selectionMode,
+        selected = selected,
         footer = {
             if (downloadingCount > 0) {
                 StatusText(text = stringResource(Res.string.downloads_downloading_count, downloadingCount))
             }
         },
         trailing = {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                contentDescription = null,
-                tint = tokens.colors.textMuted,
-                modifier = Modifier.padding(horizontal = NuvioTokens.Space.s12),
-            )
+            if (!selectionMode) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = tokens.colors.textMuted,
+                    modifier = Modifier.padding(horizontal = NuvioTokens.Space.s12),
+                )
+            }
         },
     )
 }
@@ -173,6 +222,10 @@ internal fun DownloadedEpisodeRow(
     watchStatus: DownloadWatchStatus,
     onPlay: () -> Unit,
     onOpenActions: () -> Unit,
+    selectionMode: Boolean = false,
+    selected: Boolean = false,
+    onToggleSelection: (() -> Unit)? = null,
+    onStartSelection: (() -> Unit)? = null,
 ) {
     DownloadRow(
         artwork = {
@@ -186,10 +239,22 @@ internal fun DownloadedEpisodeRow(
             formatBytes(item.sizeOnDiskBytes),
             watchStatusText(watchStatus),
         ).joinToString(DownloadTextSeparator),
-        onClick = onPlay,
-        onLongClick = onOpenActions,
+        onClick = if (selectionMode) {
+            { onToggleSelection?.invoke() }
+        } else {
+            onPlay
+        },
+        onLongClick = if (selectionMode) {
+            { onToggleSelection?.invoke() }
+        } else {
+            { onStartSelection?.invoke() ?: onOpenActions() }
+        },
+        selectionMode = selectionMode,
+        selected = selected,
         trailing = {
-            MoreActionsButton(onClick = onOpenActions)
+            if (!selectionMode) {
+                MoreActionsButton(onClick = onOpenActions)
+            }
         },
     )
 }
@@ -201,6 +266,8 @@ private fun DownloadRow(
     subtitle: String?,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
+    selectionMode: Boolean = false,
+    selected: Boolean = false,
     footer: @Composable ColumnScope.() -> Unit = {},
     trailing: @Composable () -> Unit = {},
 ) {
@@ -212,6 +279,9 @@ private fun DownloadRow(
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (selectionMode) {
+            Checkbox(checked = selected, onCheckedChange = null)
+        }
         artwork()
         Column(
             modifier = Modifier.weight(1f),

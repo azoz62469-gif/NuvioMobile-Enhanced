@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_low_memory_high_resolution">الذاكرة منخفضة. قد يتوقف تشغيل 4K بشكل غير متوقع.</string>
+    <string name="playback_low_memory_high_resolution_critical">الذاكرة منخفضة جدًا. قد يُغلق التطبيق أثناء هذا التشغيل. إن حدث ذلك فاختر مصدرًا بدقة أقل.</string>
+</resources>

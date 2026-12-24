@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_stream_source">السحابة</string>
+    <string name="cloud_library_view_list">عرض كقائمة</string>
+    <string name="cloud_library_view_posters">عرض كملصقات</string>
+    <string name="cloud_fix_match_title">تصحيح المطابقة</string>
+    <string name="cloud_fix_match_movie">فيلم</string>
+    <string name="cloud_fix_match_series">مسلسل</string>
+    <string name="cloud_fix_match_search">البحث عن عمل</string>
+    <string name="cloud_fix_match_no_results">لم يتم العثور على أعمال.</string>
+    <string name="cloud_fix_match_auto">المطابقة تلقائيًا</string>
+    <string name="cloud_fix_match_unmatch">إزالة المطابقة</string>
+</resources>

@@ -52,4 +52,6 @@
     <string name="library_list_friends">الأصدقاء</string>
     <string name="library_list_private_description">أنت وحدك من يمكنه رؤية هذه القائمة.</string>
     <string name="library_list_public_description">يمكن لأي شخص رؤية هذه القائمة.</string>
+    <string name="settings_mdb_rating_order_description">تُعرض أول 3 تقييمات مفعّلة ومتاحة في واجهة الرئيسية. اسحب المقبض لتغيير ترتيبها.</string>
+    <string name="settings_mdb_rating_reorder">إعادة ترتيب مزوّد التقييم</string>
 </resources>

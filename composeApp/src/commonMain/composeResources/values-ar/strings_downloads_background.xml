@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="downloads_background_mode_title">متابعة التنزيلات في الخلفية</string>
+    <string name="downloads_background_mode_description">تعمل التنزيلات بأقصى سرعة أثناء فتح نوفيو. عند تعليق التطبيق تستمر عبر منزّل النظام بدلًا من التوقف المؤقت. تتوقف التنزيلات إذا أغلقت نوفيو من مبدّل التطبيقات.</string>
+</resources>

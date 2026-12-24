@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_playback_avoid_display_cutout">تجنّب النوتش والحواف الدائرية</string>
+    <string name="settings_playback_avoid_display_cutout_description">تحريك أزرار المشغّل للداخل حتى لا يغطيها النوتش أو فتحة الكاميرا أو الحواف الدائرية للشاشة.</string>
+</resources>

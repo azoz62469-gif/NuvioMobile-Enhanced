@@ -5,6 +5,21 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class StreamSourcePrefillSelectorTest {
+    private val device = SmartDeviceProfile(
+        screen = SmartScreenInfo(
+            longSidePx = 1920,
+            shortSidePx = 1080,
+            hdrFormats = emptySet(),
+            hevcHardware = true,
+            av1Hardware = false,
+            decodes4k = false,
+            externalDisplay = false,
+            isTablet = false,
+        ),
+        onWifi = true,
+        memoryMb = 8_000,
+    )
+
     private fun stream(name: String, size: Long? = null) = StreamItem(
         name = name,
         url = "https://example.test/${name.replace(' ', '-')}.mkv",
@@ -15,22 +30,44 @@ class StreamSourcePrefillSelectorTest {
 
     @Test fun `chooses smallest at or above preferred resolution`() {
         val streams = listOf(stream("2160p", 80_000_000), stream("1080p", 30_000_000), stream("720p", 15_000_000))
-        assertEquals("1080p", StreamSourcePrefillSelector.selectForBatch(streams, DownloadPreferredResolution.P1080)?.stream?.name)
+        assertEquals(
+            "1080p",
+            StreamSourcePrefillSelector.selectForBatch(
+                streams,
+                DownloadPreferredResolution.P1080,
+                smartSettings = null,
+                device = device,
+            )?.stream?.name,
+        )
     }
 
     @Test fun `falls back to highest lower resolution`() {
         val streams = listOf(stream("720p", 30_000_000), stream("1080p", 60_000_000))
-        assertEquals("1080p", StreamSourcePrefillSelector.selectForBatch(streams, DownloadPreferredResolution.P2160)?.stream?.name)
+        assertEquals(
+            "1080p",
+            StreamSourcePrefillSelector.selectForBatch(
+                streams,
+                DownloadPreferredResolution.P2160,
+                smartSettings = null,
+                device = device,
+            )?.stream?.name,
+        )
     }
 
     @Test fun `unknown resolution falls back to smallest stream`() {
         val streams = listOf(stream("WEB-DL", 35_000_000), stream("BluRay", 20_000_000))
-        assertEquals("BluRay", StreamSourcePrefillSelector.selectForBatch(streams)?.stream?.name)
+        assertEquals(
+            "BluRay",
+            StreamSourcePrefillSelector.selectForBatch(streams, smartSettings = null, device = device)?.stream?.name,
+        )
     }
 
     @Test fun `known size beats unknown size`() {
         val streams = listOf(stream("720p", null), stream("720p", 25_000_000))
-        assertEquals(25_000_000L, StreamSourcePrefillSelector.selectForBatch(streams)?.sizeBytes)
+        assertEquals(
+            25_000_000L,
+            StreamSourcePrefillSelector.selectForBatch(streams, smartSettings = null, device = device)?.sizeBytes,
+        )
     }
 
     @Test fun `skips a smaller torrent when debrid cannot resolve it`() {
@@ -43,6 +80,44 @@ class StreamSourcePrefillSelectorTest {
             behaviorHints = StreamBehaviorHints(videoSize = 20_000_000),
         )
         val streams = listOf(torrent, stream("1080p direct", 40_000_000))
-        assertEquals("1080p direct", StreamSourcePrefillSelector.selectForBatch(streams, DownloadPreferredResolution.P1080)?.stream?.name)
+        assertEquals(
+            "1080p direct",
+            StreamSourcePrefillSelector.selectForBatch(
+                streams,
+                DownloadPreferredResolution.P1080,
+                smartSettings = null,
+                device = device,
+            )?.stream?.name,
+        )
+    }
+
+    @Test fun `smart ranking picks the best match instead of the smallest file`() {
+        val streams = listOf(stream("1080p H264", 14_000_000), stream("1080p HEVC", 60_000_000))
+
+        assertEquals(
+            "1080p HEVC",
+            StreamSourcePrefillSelector.selectForBatch(
+                streams = streams,
+                preferredResolution = DownloadPreferredResolution.P1080,
+                smartSettings = SmartStreamSettings(),
+                device = device,
+            )?.stream?.name,
+        )
+    }
+
+    @Test fun `smart ranking keeps the preferred download resolution as a floor`() {
+        // The 720p stream ranks higher (AV1 without hardware decoding scores low), but the
+        // download preference asks for 1080p, so the 1080p stream is picked instead.
+        val streams = listOf(stream("720p H264", 20_000_000), stream("1080p AV1", 30_000_000))
+
+        assertEquals(
+            "1080p AV1",
+            StreamSourcePrefillSelector.selectForBatch(
+                streams = streams,
+                preferredResolution = DownloadPreferredResolution.P1080,
+                smartSettings = SmartStreamSettings(),
+                device = device,
+            )?.stream?.name,
+        )
     }
 }

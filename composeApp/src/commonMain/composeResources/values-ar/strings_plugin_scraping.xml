@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugins_scraper_concurrency_title">برامج الكشط في وقت واحد</string>
+    <string name="plugins_scraper_concurrency_desc">عدد أدوات كشط الإضافات التي تعمل معًا أثناء البحث عن المصادر. الأقل يستهلك ذاكرة أقل؛ وغير المحدود ينتهي أسرع على الأجهزة القوية.</string>
+    <string name="plugins_scraper_concurrency_unlimited">غير محدود</string>
+</resources>

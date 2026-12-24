@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup_section">النسخ الاحتياطي</string>
+    <string name="settings_backup_include_sensitive">تضمين المعلومات الحساسة</string>
+    <string name="settings_backup_include_sensitive_description">إضافة مفاتيح API ومفاتيح debrid والإضافات والتلفاز المباشر ومعرّف تطبيق Discord إلى الملف المُصدَّر. احتفظ بهذا الملف خاصًا</string>
+    <string name="settings_backup_export">تصدير الإعدادات</string>
+    <string name="settings_backup_export_description">حفظ الإعدادات والإضافات إلى ملف. لا تُضمَّن المجموعات والمتتبعات وحساب نوفيو أبدًا</string>
+    <string name="settings_backup_export_done">تم تصدير الإعدادات</string>
+    <string name="settings_backup_export_failed">تعذر تصدير الإعدادات</string>
+    <string name="settings_backup_import">استيراد الإعدادات</string>
+    <string name="settings_backup_import_description">استعادة الإعدادات من ملف مُصدَّر</string>
+    <string name="settings_backup_importing">جارٍ استيراد الإعدادات…</string>
+    <string name="settings_backup_import_confirm_title">استيراد الإعدادات؟</string>
+    <string name="settings_backup_import_confirm_message">ستحل إعدادات هذا الملف محل الإعدادات الحالية لهذا الملف الشخصي. ستُضاف البرامج الإضافية الناقصة. تبقى مفاتيح API والإضافات والتلفاز المباشر كما هي.</string>
+    <string name="settings_backup_import_confirm_message_sensitive">ستحل إعدادات هذا الملف محل الإعدادات الحالية لهذا الملف الشخصي، بما فيها مفاتيح API ومفاتيح debrid. ستُضاف الإضافات والبرامج الإضافية ومصادر التلفاز المباشر الناقصة.</string>
+    <string name="settings_backup_import_confirm_action">استيراد</string>
+    <string name="settings_backup_import_done">تم استيراد الإعدادات</string>
+    <string name="settings_backup_import_partial">تم استيراد الإعدادات، لكن تعذر تطبيق بعض الأقسام</string>
+    <string name="settings_backup_import_failed">تعذر استيراد الإعدادات</string>
+    <string name="settings_backup_import_invalid">هذا الملف ليس ملف تصدير إعدادات نوفيو</string>
+</resources>

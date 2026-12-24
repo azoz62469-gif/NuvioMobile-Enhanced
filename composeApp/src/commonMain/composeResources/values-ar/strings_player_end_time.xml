@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_playback_show_end_time">إظهار وقت الانتهاء</string>
+    <string name="settings_playback_show_end_time_description">إظهار وقت انتهاء الفيديو أسفل شريط الوقت.</string>
+</resources>

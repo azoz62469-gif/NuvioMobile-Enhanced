@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_anime_sharpen_mode_title">نمط تحسين الخطوط</string>
+    <string name="player_anime_sharpen_mode_desc">اختر التوازن بين جودة الصورة وسلاسة التشغيل.</string>
+    <string name="player_anime_sharpen_mode_performance">الأداء</string>
+    <string name="player_anime_sharpen_mode_balanced">متوازن</string>
+    <string name="player_anime_sharpen_mode_quality">الجودة</string>
+</resources>

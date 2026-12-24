@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracking_source_anilist">AniList</string>
+    <string name="settings_anilist_anime_section">الأنمي</string>
+    <string name="settings_anilist_library_description">قوائم الأنمي في AniList: Watching وPlanning وCompleted وPaused وDropped وRewatching.</string>
+    <string name="settings_anilist_progress_description">«متابعة المشاهدة» و«التالي» من قائمة Watching في AniList.</string>
+    <string name="library_anilist_title">مكتبة AniList</string>
+    <string name="library_anilist_load_failed">تعذر تحميل مكتبة AniList</string>
+    <string name="library_anilist_empty_title">مكتبة AniList فارغة</string>
+    <string name="library_anilist_empty_message">أضف أنمي إلى قوائم AniList لرؤيته هنا.</string>
+    <string name="settings_anilist_connect">ربط AniList</string>
+    <string name="settings_anilist_connected_as">متصل باسم %1$s</string>
+    <string name="settings_anilist_connected_description">مزامنة قوائم الأنمي وتقدم الحلقات والتقييمات و«متابعة المشاهدة» مع AniList.</string>
+    <string name="settings_anilist_sign_in_description">اربط AniList لمزامنة قوائم الأنمي وتقدم الحلقات والتقييمات و«متابعة المشاهدة».</string>
+    <string name="settings_anilist_finish_sign_in">إكمال تسجيل الدخول</string>
+    <string name="settings_anilist_approval_description">وافق على نوفيو في متصفحك. ستعود إلى التطبيق تلقائيًا.</string>
+    <string name="settings_anilist_open_login">فتح صفحة تسجيل الدخول</string>
+    <string name="settings_anilist_disconnect">قطع اتصال AniList</string>
+    <string name="settings_anilist_missing_credentials">اتصال AniList غير متاح في هذا البناء.</string>
+    <string name="settings_anilist_sync_now">مزامنة الآن</string>
+    <string name="settings_anilist_visit">زيارة AniList</string>
+    <string name="settings_anilist_disconnect_description">إيقاف إرسال تحديثات المشاهدة من هذا الملف الشخصي. تبقى قوائم AniList كما هي.</string>
+    <string name="settings_anilist_account_fallback">مستخدم AniList</string>
+    <string name="settings_anilist_syncing">جارٍ مزامنة قوائم AniList…</string>
+    <string name="settings_anilist_last_synced">آخر مزامنة %1$s</string>
+    <string name="settings_anilist_auth_denied">رُفض الاتصال. حاول مرة أخرى لربط حسابك.</string>
+    <string name="settings_anilist_auth_invalid">أعاد AniList استجابة تسجيل دخول غير صالحة. حاول مرة أخرى.</string>
+    <string name="settings_anilist_auth_revoked">انتهت صلاحية اتصال AniList أو أُلغي. اربط مجددًا لاستئناف المزامنة.</string>
+    <string name="settings_anilist_unavailable">تعذرت المزامنة مع AniList. حاول مرة أخرى.</string>
+    <string name="settings_anilist_rate_limited">تم بلوغ حد طلبات AniList. ستستأنف المزامنة قريبًا.</string>
+</resources>

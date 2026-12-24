@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_anime_preset_title">رافع دقة الأنمي</string>
+    <string name="player_anime_preset_off">إيقاف</string>
+    <string name="player_anime_preset_off_desc">بلا معالجة Anime4K</string>
+    <string name="player_anime_preset_fast">سريع</string>
+    <string name="player_anime_preset_fast_desc">سلسلة خفيفة لأي جهاز</string>
+    <string name="player_anime_preset_soft">ناعم وواضح</string>
+    <string name="player_anime_preset_soft_desc">خطوط ناعمة وتفاصيل متوازنة. أثقل على معالج الرسوميات؛ يستخدم «سريع» فوق 1080p</string>
+    <string name="player_anime_preset_sharp">حاد ومفصّل</string>
+    <string name="player_anime_preset_sharp_desc">أقصى وضوح وخطوط دقيقة. الأثقل وقد يُسخّن الجهاز؛ يستخدم «سريع» فوق 1080p</string>
+    <string name="player_anime_scope_anime_only">الأنمي فقط</string>
+    <string name="player_anime_scope_anime_only_desc">للأنمي والرسوم المتحركة فقط</string>
+    <string name="player_anime_scope_all_media">كل الوسائط</string>
+    <string name="player_anime_scope_all_media_desc">لجميع المحتويات</string>
+    <string name="player_anime_motion_title">تنعيم الحركة</string>
+    <string name="player_anime_motion_desc">استيفاء الإطارات لحركة أنعم</string>
+    <string name="player_anime_motion_scope_anime_only_desc">60 إطارًا/ثانية للأنمي والرسوم المتحركة فقط</string>
+    <string name="player_anime_motion_scope_all_media_desc">60 إطارًا/ثانية لجميع المحتويات</string>
+</resources>

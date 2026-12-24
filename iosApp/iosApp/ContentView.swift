@@ -4,6 +4,18 @@ import SwiftUI
 import UIKit
 import ComposeApp
 
+/// Picks Arabic text when the app language (or device language, on "device") is Arabic.
+private func nuvioLocalized(_ neutral: String, _ arabic: String) -> String {
+    let stored = UserDefaults.standard.string(forKey: "selected_app_language")
+    let arabicUI: Bool
+    if let stored, stored != "device" {
+        arabicUI = stored == "ar"
+    } else {
+        arabicUI = Locale.preferredLanguages.first?.hasPrefix("ar") == true
+    }
+    return arabicUI ? arabic : neutral
+}
+
 private let nuvioBackgroundColor = UIColor(
     red: 0.051,
     green: 0.051,
@@ -2012,10 +2024,10 @@ private struct NativeProfileSwitcherView: View {
 
             if let lockedProfile = model.lockedProfile {
                 Divider()
-                Text("Enter PIN for \(lockedProfile.name)")
+                Text(nuvioLocalized("Enter PIN for \(lockedProfile.name)", "أدخل رمز PIN لـ \(lockedProfile.name)"))
                     .font(.subheadline.weight(.semibold))
 
-                SecureField("4-digit PIN", text: Binding(
+                SecureField(nuvioLocalized("4-digit PIN", "رمز PIN من 4 أرقام"), text: Binding(
                     get: { model.pin },
                     set: model.updatePin
                 ))
@@ -2035,9 +2047,9 @@ private struct NativeProfileSwitcherView: View {
                 }
 
                 HStack {
-                    Button("Cancel", action: model.cancelUnlock)
+                    Button(nuvioLocalized("Cancel", "إلغاء"), action: model.cancelUnlock)
                     Spacer()
-                    Button("Unlock") {
+                    Button(nuvioLocalized("Unlock", "فتح")) {
                         model.unlock(onComplete: dismiss.callAsFunction)
                     }
                     .disabled(model.pin.count != 4 || model.isSubmitting)

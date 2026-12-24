@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compose_settings_page_webdav">WebDAV</string>
+    <string name="settings_integrations_webdav_description">إظهار الملفات من خوادم WebDAV، مثل debrid أو NzbDAV، في مكتبة السحابة</string>
+    <string name="webdav_section_connected">الخوادم</string>
+    <string name="webdav_empty">لا توجد خوادم WebDAV بعد.</string>
+    <string name="webdav_add">إضافة خادم WebDAV</string>
+    <string name="webdav_add_description">للقراءة فقط. تظهر الفيديوهات في المكتبة › السحابة.</string>
+    <string name="webdav_sheet_add_title">إضافة WebDAV</string>
+    <string name="webdav_sheet_edit_title">تعديل WebDAV</string>
+    <string name="webdav_sheet_subtitle">الصق العنوان الكامل مع المنفذ والمسار. يُحفظ على هذا الجهاز فقط.</string>
+    <string name="webdav_name">الاسم</string>
+    <string name="webdav_name_hint">مثلًا NzbDAV</string>
+    <string name="webdav_url">العنوان</string>
+    <string name="webdav_url_hint">https://server:port/path</string>
+    <string name="webdav_username">اسم المستخدم (اختياري)</string>
+    <string name="webdav_password">كلمة المرور (اختيارية)</string>
+    <string name="webdav_save">اختبار وحفظ</string>
+    <string name="webdav_testing">جارٍ الاتصال…</string>
+    <string name="webdav_remove">إزالة الخادم</string>
+    <string name="webdav_saved">تم اتصال %1$s</string>
+    <string name="webdav_error_url">أدخل عنوان http أو https صالحًا.</string>
+    <string name="webdav_error_auth">اسم المستخدم أو كلمة المرور غير صحيحة.</string>
+    <string name="webdav_error_not_found">لا يوجد مجلد WebDAV في هذا العنوان. تحقق من المسار.</string>
+    <string name="webdav_error_failed">تعذر الاتصال: %1$s</string>
+</resources>

@@ -3306,6 +3306,7 @@
     <string name="downloads_select_source_dialog_title">Select stream for E%1$d</string>
     <string name="downloads_select_source_dialog_title_single">Select stream</string>
     <string name="downloads_select_all">Select all</string>
+    <string name="downloads_select">Select</string>
     <string name="downloads_select_unwatched">Select unwatched</string>
     <string name="downloads_deselect_all">Deselect all</string>
     <string name="downloads_episodes_selected">%1$d episodes selected</string>

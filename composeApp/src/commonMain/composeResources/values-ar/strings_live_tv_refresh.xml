@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tv_refresh_channels_done">تم تحديث قائمة التشغيل (%1$d قناة)</string>
+    <string name="live_tv_refresh_done">تم التحديث</string>
+    <string name="live_tv_refresh_failed">تعذر التحديث: %1$s</string>
+</resources>

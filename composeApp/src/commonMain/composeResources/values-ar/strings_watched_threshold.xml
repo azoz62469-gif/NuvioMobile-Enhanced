@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_watched_threshold_section">تقدم المشاهدة</string>
+    <string name="settings_watched_threshold_title">عتبة المشاهدة</string>
+    <string name="settings_watched_threshold_description">يُعتبر الفيلم أو الحلقة مشاهدًا عند %1$d%. أقل من ذلك تحتفظ «متابعة المشاهدة» بنقطة الاستئناف.</string>
+    <string name="settings_watched_threshold_option">%1$d٪</string>
+</resources>

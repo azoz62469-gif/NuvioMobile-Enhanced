@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_playback_seek_preview_makers">مُنشئ صور شريط التقديم</string>
+    <string name="settings_playback_seek_preview_makers_description">عدد صور شريط التقديم التي تُنشأ معًا في الخلفية. العدد الأكبر يملأ الشريط أسرع لكنه يستهلك ذاكرة أكثر، لذا ارفعه فقط على الهواتف ذات الذاكرة الكبيرة. فيديوهات 4K وHDR تستخدم النصف.</string>
+</resources>

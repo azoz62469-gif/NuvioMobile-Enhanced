@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_continue_watching_card_show_title_title">إظهار العنوان على البطاقات</string>
+    <string name="settings_continue_watching_card_show_title_description">إظهار اسم العمل والحلقة واسم الحلقة فوق الصورة. يبقى شريط التقدم ظاهرًا.</string>
+    <string name="settings_continue_watching_card_show_badge_title">إظهار شارة الحالة</string>
+    <string name="settings_continue_watching_card_show_badge_description">إظهار نسبة المشاهدة وشارة «التالية» وتاريخ العرض على البطاقات.</string>
+</resources>

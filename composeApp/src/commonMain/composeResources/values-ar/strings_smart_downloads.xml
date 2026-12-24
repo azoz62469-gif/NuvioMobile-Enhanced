@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="smart_downloads_title">التنزيلات الذكية</string>
+    <string name="smart_downloads_description">إدارة حلقات المسلسلات التي تشاهدها وتنزيلها تلقائيًا.</string>
+    <string name="smart_downloads_auto_delete_title">حذف الحلقات المشاهدة تلقائيًا</string>
+    <string name="smart_downloads_auto_delete_description">حذف الحلقات المنزّلة بعد إكمال مشاهدتها ومغادرة المشغّل.</string>
+    <string name="smart_downloads_auto_next_title">تنزيل الحلقة التالية تلقائيًا</string>
+    <string name="smart_downloads_auto_next_description">إضافة الحلقة التالية إلى قائمة الانتظار تلقائيًا عبر Wi‑Fi أثناء مشاهدة مسلسل.</string>
+    <string name="smart_downloads_queued_toast">التنزيلات الذكية: أُضيفت م%1$d:ح%2$d إلى الانتظار</string>
+    <string name="smart_downloads_trigger_title">تنزيل الحلقة التالية عند</string>
+    <string name="smart_downloads_trigger_option_start">البداية (5%)</string>
+    <string name="smart_downloads_trigger_option_percent">%1$d٪</string>
+    <string name="smart_downloads_failed_episode_toast">التنزيلات الذكية: لم يُعثر على مصدر قابل للتنزيل لـ م%1$d:ح%2$d</string>
+    <string name="smart_downloads_failed_toast">التنزيلات الذكية: تعذرت إضافة الحلقة التالية إلى الانتظار</string>
+    <string name="smart_downloads_source_scope_title">نطاق مصادر التنزيلات الذكية</string>
+    <string name="settings_playback_preload_next_episode_smart_downloads">متوقف أثناء تنزيل «التنزيلات الذكية» للحلقة التالية تلقائيًا.</string>
+</resources>

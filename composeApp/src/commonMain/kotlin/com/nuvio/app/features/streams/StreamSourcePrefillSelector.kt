@@ -3,6 +3,7 @@ package com.nuvio.app.features.streams
 import com.nuvio.app.features.debrid.DebridStreamFacts
 import com.nuvio.app.features.debrid.DebridStreamMetadata
 import com.nuvio.app.features.debrid.DebridStreamPreferences
+import com.nuvio.app.features.debrid.DebridSettingsRepository
 import com.nuvio.app.features.debrid.DirectDebridPlaybackResolver
 import com.nuvio.app.features.downloads.DownloadPreferredResolution
 import com.nuvio.app.features.downloads.isSupportedDownloadUrl
@@ -17,7 +18,12 @@ internal data class StreamSelectionResult(
 /**
  * Picks the source to download for each episode of a batch download.
  *
- * Only download-capable streams are considered. Among them it prefers, in order:
+ * Only download-capable streams are considered. When Smart sorting is on, it picks the highest
+ * ranked stream in the Smart Streams order the stream list shows (what playback auto-play
+ * would choose), so batch downloads start from the same source people stream from. The
+ * download preferred resolution is used as a floor when a better-ranked stream meets it.
+ *
+ * Otherwise (Smart sorting off or nothing ranks) it prefers, in order:
  * 1. the smallest stream at or above the preferred resolution;
  * 2. otherwise the highest lower resolution, smallest first;
  * 3. otherwise, when no resolution is known, the smallest stream.
@@ -36,6 +42,9 @@ internal object StreamSourcePrefillSelector {
     fun selectForBatch(
         streams: List<StreamItem>,
         preferredResolution: DownloadPreferredResolution = DownloadPreferredResolution.DEFAULT,
+        isEpisode: Boolean = true,
+        smartSettings: SmartStreamSettings? = SmartStreamSettingsRepository.state.value,
+        device: SmartDeviceProfile = currentSmartDeviceProfile(),
     ): StreamSelectionResult? {
         val candidates = streams
             .filter(::isDownloadCapable)
@@ -47,13 +56,50 @@ internal object StreamSourcePrefillSelector {
                     size = sizeBytes(stream),
                 )
             }
+        if (candidates.isEmpty()) return null
 
         val preferred = preferredResolution.resolution
+        if (smartSettings != null && smartSettings.smartSorting) {
+            selectBySmartRanking(candidates, preferred, isEpisode, smartSettings, device)?.let { return it }
+        }
+
         val selected = candidates.filter { it.resolution >= preferred }.minWithOrNull(smallestFirst)
             ?: candidates.filter { it.resolution in 1 until preferred }
                 .minWithOrNull(compareByDescending<Candidate> { it.resolution }.then(smallestFirst))
             ?: candidates.minWithOrNull(smallestFirst)
             ?: return null
+        return StreamSelectionResult(stream = selected.stream, facts = selected.facts, sizeBytes = selected.size)
+    }
+
+    /**
+     * Ranks the download-capable candidates the same way the Smart Streams list does and keeps
+     * the first one at or above [preferredResolution], or the very first one when none reaches it.
+     */
+    private fun selectBySmartRanking(
+        candidates: List<Candidate>,
+        preferredResolution: Int,
+        isEpisode: Boolean,
+        settings: SmartStreamSettings,
+        device: SmartDeviceProfile,
+    ): StreamSelectionResult? {
+        val debridEnabled = runCatching {
+            DebridSettingsRepository.snapshot().canResolvePlayableLinks
+        }.getOrDefault(false)
+        val ranked = runCatching {
+            SmartStreamRanking.rankForAutoPlay(
+                streams = candidates.map { it.stream },
+                settings = settings,
+                device = device,
+                debridEnabled = debridEnabled,
+                isEpisode = isEpisode,
+            ).ranked
+        }.getOrNull().orEmpty()
+        if (ranked.isEmpty()) return null
+        val candidateByStream = candidates.associateBy { it.stream }
+        val rankedCandidates = ranked.mapNotNull { candidateByStream[it.stream] }
+        if (rankedCandidates.isEmpty()) return null
+        val selected = rankedCandidates.firstOrNull { it.resolution >= preferredResolution }
+            ?: rankedCandidates.first()
         return StreamSelectionResult(stream = selected.stream, facts = selected.facts, sizeBytes = selected.size)
     }
 
