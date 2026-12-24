@@ -68,8 +68,8 @@ internal fun ActiveDownloadRow(
     onOpenActions: () -> Unit,
     selectionMode: Boolean = false,
     selected: Boolean = false,
-    onToggleSelection: (() -> Unit)? = null,
-    onStartSelection: (() -> Unit)? = null,
+    onToggleSelection: () -> Unit = {},
+    onStartSelection: () -> Unit = {},
 ) {
     val tokens = MaterialTheme.nuvio
     val progress by animateFloatAsState(targetValue = item.progressFraction, label = "downloadProgress")
@@ -82,14 +82,14 @@ internal fun ActiveDownloadRow(
         title = if (inShowPage) item.episodeDisplayTitle() else item.title,
         subtitle = if (inShowPage) null else item.episodeLabel(),
         onClick = if (selectionMode) {
-            { onToggleSelection?.invoke() }
+            { onToggleSelection() }
         } else {
             onOpenActions
         },
         onLongClick = if (selectionMode) {
-            { onToggleSelection?.invoke() }
+            { onToggleSelection() }
         } else {
-            { onStartSelection?.invoke() ?: onOpenActions() }
+            { onStartSelection() }
         },
         selectionMode = selectionMode,
         selected = selected,
@@ -128,8 +128,8 @@ internal fun DownloadedMovieRow(
     onOpenActions: () -> Unit,
     selectionMode: Boolean = false,
     selected: Boolean = false,
-    onToggleSelection: (() -> Unit)? = null,
-    onStartSelection: (() -> Unit)? = null,
+    onToggleSelection: () -> Unit = {},
+    onStartSelection: () -> Unit = {},
 ) {
     DownloadRow(
         artwork = {
@@ -141,14 +141,14 @@ internal fun DownloadedMovieRow(
             formatBytes(item.sizeOnDiskBytes),
         ).joinToString(DownloadTextSeparator),
         onClick = if (selectionMode) {
-            { onToggleSelection?.invoke() }
+            { onToggleSelection() }
         } else {
             onPlay
         },
         onLongClick = if (selectionMode) {
-            { onToggleSelection?.invoke() }
+            { onToggleSelection() }
         } else {
-            { onStartSelection?.invoke() ?: onOpenActions() }
+            { onStartSelection() }
         },
         selectionMode = selectionMode,
         selected = selected,
@@ -172,8 +172,8 @@ internal fun DownloadedShowRow(
     onOpen: () -> Unit,
     selectionMode: Boolean = false,
     selected: Boolean = false,
-    onToggleSelection: (() -> Unit)? = null,
-    onStartSelection: (() -> Unit)? = null,
+    onToggleSelection: () -> Unit = {},
+    onStartSelection: () -> Unit = {},
 ) {
     val tokens = MaterialTheme.nuvio
     DownloadRow(
@@ -187,12 +187,12 @@ internal fun DownloadedShowRow(
             formatBytes(sizeBytes),
         ).joinToString(DownloadTextSeparator),
         onClick = if (selectionMode) {
-            { onToggleSelection?.invoke() }
+            { onToggleSelection() }
         } else {
             onOpen
         },
         onLongClick = if (selectionMode) {
-            { onToggleSelection?.invoke() }
+            { onToggleSelection() }
         } else {
             onStartSelection
         },
@@ -224,8 +224,8 @@ internal fun DownloadedEpisodeRow(
     onOpenActions: () -> Unit,
     selectionMode: Boolean = false,
     selected: Boolean = false,
-    onToggleSelection: (() -> Unit)? = null,
-    onStartSelection: (() -> Unit)? = null,
+    onToggleSelection: () -> Unit = {},
+    onStartSelection: () -> Unit = {},
 ) {
     DownloadRow(
         artwork = {
@@ -240,14 +240,14 @@ internal fun DownloadedEpisodeRow(
             watchStatusText(watchStatus),
         ).joinToString(DownloadTextSeparator),
         onClick = if (selectionMode) {
-            { onToggleSelection?.invoke() }
+            { onToggleSelection() }
         } else {
             onPlay
         },
         onLongClick = if (selectionMode) {
-            { onToggleSelection?.invoke() }
+            { onToggleSelection() }
         } else {
-            { onStartSelection?.invoke() ?: onOpenActions() }
+            { onStartSelection() }
         },
         selectionMode = selectionMode,
         selected = selected,
