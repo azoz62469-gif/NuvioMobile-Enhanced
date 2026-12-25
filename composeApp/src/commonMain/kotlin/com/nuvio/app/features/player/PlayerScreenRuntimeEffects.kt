@@ -122,6 +122,20 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         refreshUploadedSubtitlesForActiveItem()
     }
 
+    LaunchedEffect(playerController, uploadedSubtitles) {
+        val controller = playerController ?: return@LaunchedEffect
+        if (isUserExplicitSubtitleSelection) return@LaunchedEffect
+        val bundled = uploadedSubtitles.firstOrNull { it.id == BundledCukurS01E23AddonId }
+            ?: return@LaunchedEffect
+        if (selectedAddonSubtitleId == bundled.selectionKey) return@LaunchedEffect
+        clearAutoSubtitleState()
+        selectedAddonSubtitleId = bundled.selectionKey
+        selectedSubtitleIndex = -1
+        useCustomSubtitles = true
+        preferredSubtitleSelectionApplied = true
+        controller.setSubtitleUri(bundled.url)
+    }
+
     LaunchedEffect(currentStreamBingeGroup, currentStreamFilename, currentStreamInfoHash, parentMetaId) {
         val bg = currentStreamBingeGroup
         if (bg != null && parentMetaId.isNotBlank()) {
