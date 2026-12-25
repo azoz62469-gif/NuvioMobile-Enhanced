@@ -58,9 +58,9 @@ object SubtitleRepository {
         activeFetchJob?.cancel()
         _loadingProgress.value = null
         activeFetchJob = scope.launch {
-            _isLoading.value = true
-            _error.value = null
-            _addonSubtitles.value = emptyList()
+            // Show the regular add-on results immediately, then refine them with exact
+            // OpenSubtitles hashes once the first/last 64 KB probes complete.
+            executeSubtitleFetch(type, videoId, extras)
 
             val enrichedExtras = try {
                 val hashResult = computeVideoHash(sourceUrl, sourceHeaders)
@@ -79,7 +79,19 @@ object SubtitleRepository {
                 extras
             }
 
-            executeSubtitleLoad(type, videoId, enrichedExtras)
+            if (
+                enrichedExtras?.videoHash != null &&
+                enrichedExtras.videoHash != extras?.videoHash
+            ) {
+                _isLoading.value = true
+                _error.value = null
+                executeSubtitleLoad(
+                    type = type,
+                    videoId = videoId,
+                    extras = enrichedExtras,
+                    mergeWithExisting = true,
+                )
+            }
         }
     }
 
@@ -106,6 +118,7 @@ object SubtitleRepository {
         type: String,
         videoId: String,
         extras: SubtitleRequestExtras?,
+        mergeWithExisting: Boolean = false,
     ) {
         val requests = addonSubtitleRequests(type, videoId, extras)
         if (requests.isEmpty()) {
@@ -113,20 +126,30 @@ object SubtitleRepository {
             return
         }
 
+        val existing = if (mergeWithExisting) _addonSubtitles.value else emptyList()
+        if (!mergeWithExisting) _addonSubtitles.value = emptyList()
         _loadingProgress.value = SubtitleLoadingProgress(total = requests.size)
         val addonOrder = requests.map { it.addonName }.distinct().withIndex().associate { (index, name) -> name to index }
         val ordered = loadAddonSubtitles(requests) { request, subtitles ->
-            _addonSubtitles.update { current ->
-                (current + subtitles).sortedBy { addonOrder[it.addonName] ?: Int.MAX_VALUE }
+            if (!mergeWithExisting) {
+                _addonSubtitles.update { current ->
+                    (current + subtitles).sortedBy { addonOrder[it.addonName] ?: Int.MAX_VALUE }
+                }
             }
             _loadingProgress.update { progress ->
                 progress?.copy(completed = progress.completed + 1, addonName = request.addonName)
             }
         }
 
-        _addonSubtitles.value = ordered
+        _addonSubtitles.value = if (mergeWithExisting) {
+            (ordered + existing).distinctBy { "${it.id}|${it.url}" }
+        } else {
+            ordered
+        }
         if (_addonSubtitles.value.isEmpty()) {
             _error.value = getString(Res.string.compose_player_no_subtitles_found)
+        } else {
+            _error.value = null
         }
         _isLoading.value = false
     }

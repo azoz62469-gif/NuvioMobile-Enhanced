@@ -5,11 +5,14 @@ import android.os.Bundle
 import androidx.core.content.FileProvider
 import com.nuvio.app.R
 import com.nuvio.app.features.player.ExternalPlayerPlaybackRequest
+import com.nuvio.app.features.player.OpenSubtitlesHasher
 import com.nuvio.app.features.player.PlayerSubtitleCueParser
 import com.nuvio.app.features.player.SubtitleFileCache
 import com.nuvio.app.features.player.prepareExternalPlayerLaunch
 import com.nuvio.app.features.player.SubtitleAddonRequest
+import com.nuvio.app.features.player.SubtitleRequestExtras
 import com.nuvio.app.features.player.SubtitleRepository
+import com.nuvio.app.features.player.withSubtitleExtras
 import com.nuvio.app.features.streams.StreamSubtitle
 import java.io.File
 import java.net.URI
@@ -209,5 +212,85 @@ class DownloadSubtitlesTest {
         assertTrue(decodedLegacy.sourceSubtitles.isEmpty())
     }
 
+    @Test
+    fun completedDownloadAddsExactHashArabicSubtitleFirst() = runBlocking {
+        val video = File(temporary.newFolder("hashed"), "offline-episode.mkv")
+        video.writeBytes(ByteArray(200_000) { (it % 251).toByte() })
+        val expectedHash = assertNotNull(OpenSubtitlesHasher.computeLocal(video)).hash
+        val server = MockWebServer()
+        server.start()
+        val genericArabicUrl = server.url("/generic-ar").toString()
+        val exactArabicUrl = server.url("/exact-ar").toString()
+        val paths = Collections.synchronizedList(mutableListOf<String>())
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val path = request.path.orEmpty()
+                paths += path
+                return when {
+                    path == "/subtitles/series/tt-hash%3A1%3A1.json" -> MockResponse().setBody(
+                        """{"subtitles":[{"id":"generic-ar","url":"$genericArabicUrl","lang":"ara"}]}""",
+                    )
+                    path.startsWith("/subtitles/series/tt-hash%3A1%3A1/") &&
+                        path.contains("videoHash=$expectedHash") -> MockResponse().setBody(
+                        """{"subtitles":[{"id":"exact-ar","url":"$exactArabicUrl","lang":"ara"}]}""",
+                    )
+                    path == "/generic-ar" -> MockResponse().setBody(genericArabicSrt)
+                    path == "/exact-ar" -> MockResponse().setBody(exactArabicSrt)
+                    else -> MockResponse().setResponseCode(404)
+                }
+            }
+        }
+        val item = downloadItem(server.url("/video").toString()).copy(
+            fileName = "offline-episode.mkv",
+            contentType = "series",
+            videoId = "tt-hash:1:1",
+            subtitleRequests = listOf(
+                SubtitleAddonRequest(
+                    url = server.url("/subtitles/series/tt-hash%3A1%3A1.json").toString(),
+                    addonId = "opensubtitles",
+                    addonName = "OpenSubtitles",
+                ),
+            ),
+        )
+        val uri = video.toURI().toString()
+        try {
+            DownloadSubtitles.prepare(item, uri)
+            DownloadSubtitles.prepareCompleted(item, uri)
+        } finally {
+            server.shutdown()
+        }
+
+        val tracks = DownloadSubtitles.localSubtitles(uri)
+        assertTrue(tracks.isNotEmpty())
+        val first = tracks.first()
+        assertEquals("ar", first.language)
+        assertEquals(exactArabicSrt, File(URI(first.url)).readText())
+        assertTrue(paths.any { it.contains("videoHash=$expectedHash") })
+    }
+
+    @Test
+    fun subtitleExtrasReplaceHashAndKeepExistingFields() {
+        val request = SubtitleAddonRequest(
+            url = "https://addon.example/subtitles/series/tt1/videoSize=10&filename=old.mkv.json?token=x",
+            addonId = "addon",
+            addonName = "Addon",
+        )
+        val updated = request.withSubtitleExtras(
+            SubtitleRequestExtras(
+                filename = "new.mkv",
+                videoSize = 20,
+                videoHash = "abc123",
+            ),
+        )
+        assertTrue(updated.url.contains("videoHash=abc123"))
+        assertTrue(updated.url.contains("videoSize=20"))
+        assertTrue(updated.url.contains("filename=new.mkv"))
+        assertFalse(updated.url.contains("videoSize=10"))
+        assertEquals(1, Regex("videoHash=").findAll(updated.url).count())
+        assertTrue(updated.url.endsWith(".json?token=x"))
+    }
+
+    private val genericArabicSrt = "1\n00:00:01,000 --> 00:00:02,000\nمرحبا\n"
+    private val exactArabicSrt = "1\n00:00:03,000 --> 00:00:04,000\nمرحبا مطابق\n"
     private val srt = "1\n00:00:01,000 --> 00:00:02,000\nHello\n"
 }

@@ -2241,6 +2241,9 @@
     <string name="network_please_check_connection">تحقق من اتصالك ثم حاول مرة أخرى.</string>
     <string name="network_request_failed_http">فشل الطلب برمز HTTP %1$d</string>
     <string name="player_addon_subtitle_display_format">%1$s (%2$s)</string>
+    <string name="player_subtitle_upload_file">رفع ملف ترجمة</string>
+    <string name="player_subtitle_upload_invalid">هذا الملف لا يحتوي على ترجمة صالحة.</string>
+    <string name="player_subtitle_upload_failed">تعذر قراءة ملف الترجمة.</string>
     <string name="player_error_mpv_unavailable">محرك تشغيل MPV غير متاح. يُرجى إعادة بناء التطبيق.</string>
     <string name="player_error_unable_to_play_stream">تعذر تشغيل مصدر البث هذا.</string>
     <string name="plugins_badge_disabled">الملحقات معطلة</string>

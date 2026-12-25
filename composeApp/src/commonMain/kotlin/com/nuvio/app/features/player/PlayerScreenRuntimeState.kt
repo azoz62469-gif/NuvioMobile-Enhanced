@@ -99,6 +99,7 @@ internal class PlayerScreenRuntime(
     var metaUiState: MetaDetailsUiState = MetaDetailsUiState()
     var addonsUiState by mutableStateOf(AddonsUiState())
     var addonSubtitles by mutableStateOf<List<AddonSubtitle>>(emptyList())
+    var uploadedSubtitles by mutableStateOf<List<AddonSubtitle>>(emptyList())
     var isLoadingAddonSubtitles by mutableStateOf(false)
 
     var horizontalSafePadding: Dp = 0.dp

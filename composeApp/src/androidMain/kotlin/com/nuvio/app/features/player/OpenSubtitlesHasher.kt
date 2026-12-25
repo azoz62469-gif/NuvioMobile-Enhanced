@@ -2,7 +2,9 @@ package com.nuvio.app.features.player
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.io.InputStream
+import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 
 /**
@@ -39,6 +41,27 @@ internal object OpenSubtitlesHasher {
                 hash = "%016x".format(fileSize + headSum + tailSum),
                 fileSize = fileSize,
             )
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun computeLocal(file: File): Result? {
+        if (!file.isFile) return null
+        val fileSize = file.length()
+        if (fileSize < CHUNK_SIZE * 2) return null
+        return try {
+            RandomAccessFile(file, "r").use { randomAccessFile ->
+                val head = ByteArray(CHUNK_SIZE.toInt())
+                randomAccessFile.readFully(head)
+                randomAccessFile.seek(fileSize - CHUNK_SIZE)
+                val tail = ByteArray(CHUNK_SIZE.toInt())
+                randomAccessFile.readFully(tail)
+                Result(
+                    hash = "%016x".format(fileSize + head.sumAsLongs() + tail.sumAsLongs()),
+                    fileSize = fileSize,
+                )
+            }
         } catch (_: Exception) {
             null
         }
@@ -111,9 +134,23 @@ internal object OpenSubtitlesHasher {
         }
     }
 
-    internal fun ByteArray.toLongLE(): Long {
+    private fun ByteArray.sumAsLongs(): Long {
+        var total = 0L
+        var offset = 0
+        while (offset + LONG_SIZE <= size) {
+            total += longLeAt(offset)
+            offset += LONG_SIZE
+        }
+        return total
+    }
+
+    private fun ByteArray.longLeAt(offset: Int): Long {
         var v = 0L
-        for (i in 0 until LONG_SIZE) v = v or ((this[i].toLong() and 0xFF) shl (i * 8))
+        for (i in 0 until LONG_SIZE) {
+            v = v or ((this[offset + i].toLong() and 0xFF) shl (i * 8))
+        }
         return v
     }
+
+    internal fun ByteArray.toLongLE(): Long = longLeAt(0)
 }

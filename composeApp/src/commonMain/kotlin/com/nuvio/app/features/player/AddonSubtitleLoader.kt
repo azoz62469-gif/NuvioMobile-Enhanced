@@ -74,6 +74,38 @@ data class SubtitleRequestExtras(
     }
 }
 
+/**
+ * Adds or replaces extras on a subtitle request URL built by [buildSubtitleRequestUrl].
+ * Subtitle add-ons can then rank exact matches using the downloaded file's video hash.
+ */
+internal fun SubtitleAddonRequest.withSubtitleExtras(
+    extras: SubtitleRequestExtras,
+): SubtitleAddonRequest {
+    val extraSegment = extras.toPathSegment() ?: return this
+    val queryIndex = url.indexOf('?')
+    val pathAndJson = if (queryIndex >= 0) url.substring(0, queryIndex) else url
+    val query = if (queryIndex >= 0) url.substring(queryIndex) else ""
+    if (!pathAndJson.endsWith(".json")) return this
+
+    val withoutJson = pathAndJson.removeSuffix(".json")
+    val slashIndex = withoutJson.lastIndexOf('/')
+    if (slashIndex <= 0) return this
+    val lastSegment = withoutJson.substring(slashIndex + 1)
+    val hasExtrasSegment = '=' in lastSegment
+    val base = if (hasExtrasSegment) withoutJson.substring(0, slashIndex) else withoutJson
+    val existingExtras = if (hasExtrasSegment) lastSegment else ""
+    val mergedExtras = (extraSegment.split('&') + existingExtras.split('&'))
+        .filter { it.isNotBlank() }
+        .distinctBy { it.substringBefore('=') }
+        .joinToString("&")
+    val updatedUrl = if (mergedExtras.isBlank()) {
+        "$base.json$query"
+    } else {
+        "$base/$mergedExtras.json$query"
+    }
+    return copy(url = updatedUrl)
+}
+
 internal fun buildSubtitleRequestUrl(
     manifestUrl: String,
     type: String,

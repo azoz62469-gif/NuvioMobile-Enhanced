@@ -112,6 +112,16 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         }
     }
 
+    LaunchedEffect(
+        parentMetaType,
+        parentMetaId,
+        activeVideoId,
+        activeSeasonNumber,
+        activeEpisodeNumber,
+    ) {
+        refreshUploadedSubtitlesForActiveItem()
+    }
+
     LaunchedEffect(currentStreamBingeGroup, currentStreamFilename, currentStreamInfoHash, parentMetaId) {
         val bg = currentStreamBingeGroup
         if (bg != null && parentMetaId.isNotBlank()) {
@@ -302,9 +312,13 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
             lastSubtitlePreferenceKey != subtitlePreferenceKey
         lastSubtitlePreferenceKey = subtitlePreferenceKey
 
+        val effectiveSubtitleTargets = effectivePreferredSubtitleTargetsForPlayback()
+        val effectivePreferredSubtitleLanguage = effectiveSubtitleTargets.firstOrNull()
+            ?: normalizeLanguageCode(playerSettingsUiState.preferredSubtitleLanguage)
+            ?: SubtitleLanguageOption.NONE
         controller.applySubtitlePreferences(
-            preferredLanguage = playerSettingsUiState.preferredSubtitleLanguage,
-            secondaryPreferredLanguage = playerSettingsUiState.secondaryPreferredSubtitleLanguage,
+            preferredLanguage = effectivePreferredSubtitleLanguage,
+            secondaryPreferredLanguage = effectiveSubtitleTargets.drop(1).firstOrNull(),
             useForcedSubtitles = subtitleStyle.useForcedSubtitles,
             autoSelectionApplied = preferredSubtitleSelectionApplied,
             hasActiveSubtitle = selectedSubtitleIndex >= 0 || selectedAddonSubtitleId != null,

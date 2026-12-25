@@ -205,21 +205,7 @@ private fun PlayerScreenRuntime.tryAutoSelectPreferredSubtitleFromAvailableTrack
 ) {
     if (isUserExplicitSubtitleSelection) return
 
-    val preferredSubtitleLanguage = normalizeLanguageCode(
-        playerSettingsUiState.preferredSubtitleLanguage,
-    )
-    val preferredSubtitleTargets = if (
-        preferredSubtitleLanguage == SubtitleLanguageOption.NONE ||
-        preferredSubtitleLanguage == SubtitleLanguageOption.FORCED
-    ) {
-        emptyList()
-    } else {
-        resolvePreferredSubtitleLanguageTargets(
-            preferredSubtitleLanguage = playerSettingsUiState.preferredSubtitleLanguage,
-            secondaryPreferredSubtitleLanguage = playerSettingsUiState.secondaryPreferredSubtitleLanguage,
-            deviceLanguages = DeviceLanguagePreferences.preferredLanguageCodes(),
-        )
-    }
+    val preferredSubtitleTargets = effectivePreferredSubtitleTargetsForPlayback()
     if (preferredSubtitleSelectionApplied) {
         // Addon subtitles can arrive after the first pass settled on a lower-ranked language or on none;
         // run the selection again when one ranks higher than the current choice.
@@ -239,7 +225,20 @@ private fun PlayerScreenRuntime.tryAutoSelectPreferredSubtitleFromAvailableTrack
         val bestAddonRank = addonSubtitles
             .filter { !subtitleStyle.useForcedSubtitles || !addonSubtitleIsForced(it) }
             .minOfOrNull { targetRank(it.language) } ?: Int.MAX_VALUE
-        if (bestAddonRank >= currentRank) return
+        if (bestAddonRank > currentRank) return
+        if (bestAddonRank == currentRank) {
+            val selectedId = selectedAddonSubtitleId ?: return
+            val currentAddonIndex = addonSubtitles.indexOfFirst { it.matchesSelection(selectedId) }
+            val bestAddonIndex = addonSubtitles.indexOfFirst { subtitle ->
+                (!subtitleStyle.useForcedSubtitles || !addonSubtitleIsForced(subtitle)) &&
+                    targetRank(subtitle.language) == bestAddonRank
+            }
+            if (
+                currentAddonIndex < 0 ||
+                bestAddonIndex < 0 ||
+                currentAddonIndex <= bestAddonIndex
+            ) return
+        }
         // Wait for the full addon list unless it already holds a primary-language subtitle.
         if (isLoadingAddonSubtitles && bestAddonRank > 0) return
     }

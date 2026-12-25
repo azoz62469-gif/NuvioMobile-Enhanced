@@ -9,7 +9,9 @@ import com.nuvio.app.features.player.SubtitleRequestExtras
 import com.nuvio.app.features.player.addonSubtitleRequests
 import com.nuvio.app.features.streams.StreamItem
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
@@ -42,6 +44,7 @@ object DownloadsRepository {
     private var isObservingInputs = false
     private var nextDownloadOrdinal = 0L
     private val lastProgressPersistAt = mutableMapOf<String, Long>()
+    private var subtitleFinalizationJob: Job? = null
 
     fun ensureLoaded() {
         if (hasLoaded) return
@@ -96,6 +99,8 @@ object DownloadsRepository {
         activeHandles.values.forEach(DownloadsTaskHandle::cancel)
         activeHandles.clear()
         lastProgressPersistAt.clear()
+        subtitleFinalizationJob?.cancel()
+        subtitleFinalizationJob = null
         hasLoaded = false
         _hasUnseenCompleted.value = false
         OfflineMetadataRepository.clear()
@@ -557,6 +562,7 @@ object DownloadsRepository {
             .filter { it.status == DownloadStatus.Downloading && it.id !in activeHandles }
             .forEach(::startDownload)
         advanceDownloadQueue()
+        scheduleSubtitleFinalization(queuedNormalized)
     }
 
     private fun startDownload(item: DownloadItem) {
@@ -599,6 +605,17 @@ object DownloadsRepository {
                         )
                     }
                     advanceDownloadQueue()
+                    _uiState.value.items.firstOrNull { it.id == item.id }?.let { completedItem ->
+                        scope.launch {
+                            try {
+                                DownloadSubtitles.prepareCompleted(completedItem, localFileUri)
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: Throwable) {
+                                // Subtitles are best effort and must never undo a completed video.
+                            }
+                        }
+                    }
                 }
             },
             onFailure = { message ->
@@ -639,6 +656,35 @@ object DownloadsRepository {
         )
 
         activeHandles[item.id] = handle
+    }
+
+    /**
+     * Repairs downloads created before exact-hash subtitle packaging existed, or those whose
+     * post-download subtitle request was interrupted when the app left the foreground.
+     */
+    private fun scheduleSubtitleFinalization(items: List<DownloadItem>) {
+        subtitleFinalizationJob?.cancel()
+        val targets = items.filter { item ->
+            item.status == DownloadStatus.Completed &&
+                item.localFileUri != null &&
+                (item.subtitleRequests.isNotEmpty() || item.sourceSubtitles.isNotEmpty())
+        }
+        if (targets.isEmpty()) return
+        subtitleFinalizationJob = scope.launch {
+            for (item in targets) {
+                val localUri = DownloadsPlatformDownloader.resolveLocalFileUri(
+                    item.localFileUri,
+                    item.fileName,
+                ) ?: continue
+                try {
+                    DownloadSubtitles.prepareCompleted(item, localUri)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Throwable) {
+                    // Keep going with the other downloads if one subtitle provider is down.
+                }
+            }
+        }
     }
 
     private fun mutateItem(downloadId: String, transform: (DownloadItem) -> DownloadItem) {

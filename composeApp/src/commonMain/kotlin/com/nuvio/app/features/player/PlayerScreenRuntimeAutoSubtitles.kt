@@ -12,18 +12,7 @@ private fun PlayerScreenRuntime.hasRealSubtitleSelection(): Boolean =
 private fun PlayerScreenRuntime.pickAutoShowSubtitleTrackIndex(): Int? {
     if (subtitleTracks.isEmpty()) return null
 
-    val preferredLanguage = normalizeLanguageCode(playerSettingsUiState.preferredSubtitleLanguage)
-    val targets = if (
-        preferredLanguage == SubtitleLanguageOption.NONE || preferredLanguage == SubtitleLanguageOption.FORCED
-    ) {
-        emptyList()
-    } else {
-        resolvePreferredSubtitleLanguageTargets(
-            preferredSubtitleLanguage = playerSettingsUiState.preferredSubtitleLanguage,
-            secondaryPreferredSubtitleLanguage = playerSettingsUiState.secondaryPreferredSubtitleLanguage,
-            deviceLanguages = DeviceLanguagePreferences.preferredLanguageCodes(),
-        )
-    }
+    val targets = effectivePreferredSubtitleTargetsForPlayback()
     targets.forEach { target ->
         subtitleTracks.firstOrNull { SubtitleLanguageMatching.matchesLanguageCode(it.language, target) }
             ?.let { return it.index }
