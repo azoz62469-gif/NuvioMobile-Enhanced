@@ -20,6 +20,16 @@
       "category": "entertainment",
       "versions": [
         {
+          "version": "1.1.0-beta.9",
+          "buildVersion": "173",
+          "date": "2026-12-25T03:07:09Z",
+          "localizedDescription": "إصدار Build 173 يرجع مصادر Nuvio لسلوك Build 171 لكل المسلسلات والأفلام بدون فلتر الصوت أو فلتر SHAHID الذين سببا المشكلة في 172. التشغيل التلقائي والحلقة التالية والتحميل الذكي والحذف التلقائي بعد المشاهدة تعمل الآن لكل المسلسلات. وأضيف خيار بعد انتهاء الحلقة المحمّلة: «حذف وتشغيل التالي» أو «حذف» أو «إلغاء».\n\n- الإصدار: 1.1.0-beta.9 (173)، iOS/iPadOS 16.1 أو أحدث.\n- ملف IPA غير موقّع ويحتاج توقيعًا قبل التثبيت.\n- نجح البناء في GitHub Actions على runner من نوع macos-26-intel مع Xcode 26.6. لم يُختبر على جهاز فعلي.\n- SHA-256: `b6428d6f96a6abbdf42702dc32b541270258c6a1f3fe87a79f9d647fa09b3bc5`",
+          "downloadURL": "https://github.com/azoz62469-gif/NuvioMobile-Enhanced/releases/download/v1.1.0-beta.9-batch-downloads-build173/Nuvio-1.1.0-beta.9-Build173.ipa",
+          "size": 100473631,
+          "sha256": "b6428d6f96a6abbdf42702dc32b541270258c6a1f3fe87a79f9d647fa09b3bc5",
+          "minOSVersion": "16.1"
+        },
+        {
           "version": "1.1.0-beta.8",
           "buildVersion": "166",
           "date": "2026-12-14T06:28:36Z",
