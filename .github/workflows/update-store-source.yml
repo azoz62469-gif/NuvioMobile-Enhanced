@@ -105,11 +105,14 @@ jobs:
           fi
 
           jq -rj '.body // ""' "${release_json}" > "${release_notes}"
+          release_version="${RELEASE_VERSION#v}"
+          release_version="${release_version%%-batch-downloads-build*}"
+          release_version="${release_version%-beta}"
           python3 scripts/update-store-source.py \
             --source "${SOURCE_FILE}" \
             --ipa "source-assets/${ipa_name}" \
             --release-notes "${release_notes}" \
-            --release-version "${RELEASE_VERSION%-beta}" \
+            --release-version "${release_version}" \
             --release-date "${release_date}" \
             --download-url "${download_url}"
 
