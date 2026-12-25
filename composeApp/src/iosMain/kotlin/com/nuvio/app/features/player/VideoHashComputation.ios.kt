@@ -1,24 +1,34 @@
 package com.nuvio.app.features.player
 
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.ObjCObjectVar
+import kotlinx.cinterop.alloc
 import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.convert
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.ptr
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.resume
 import platform.Foundation.NSData
 import platform.Foundation.NSError
-import platform.Foundation.NSFileHandle
-import platform.Foundation.NSFileManager
-import platform.Foundation.NSFileSize
 import platform.Foundation.NSHTTPURLResponse
 import platform.Foundation.NSMutableURLRequest
-import platform.Foundation.NSNumber
 import platform.Foundation.NSURL
+import platform.Foundation.NSURLConnection
 import platform.Foundation.NSURLRequestReloadIgnoringLocalCacheData
 import platform.Foundation.NSURLResponse
-import platform.Foundation.NSURLSession
+import platform.Foundation.setHTTPMethod
+import platform.Foundation.setValue
+import platform.Foundation.valueForHTTPHeaderField
+import platform.posix.SEEK_END
+import platform.posix.SEEK_SET
+import platform.posix.fclose
+import platform.posix.fopen
+import platform.posix.fread
+import platform.posix.fseek
+import platform.posix.ftell
+import platform.posix.rewind
 import platform.posix.memcpy
 
 private const val HashChunkSize = 65_536
@@ -101,24 +111,29 @@ internal actual suspend fun computeLocalVideoHash(
 ): Pair<String, Long>? = withContext(Dispatchers.Default) {
     if (!localVideoUri.startsWith("file:", ignoreCase = true)) return@withContext null
     val path = NSURL(string = localVideoUri).path ?: return@withContext null
-    val fileSize = (NSFileManager.defaultManager.attributesOfItemAtPath(path, null)
-        ?.get(NSFileSize) as? NSNumber)?.longLongValue ?: return@withContext null
-    if (fileSize < HashChunkSize * 2L) return@withContext null
-
-    val handle = NSFileHandle.fileHandleForReadingAtPath(path) ?: return@withContext null
+    val file = fopen(path, "rb") ?: return@withContext null
     try {
-        val head = handle.readDataOfLength(HashChunkSize.toULong()).toByteArrayOrNull()
-            ?: return@withContext null
-        handle.seekToFileOffset((fileSize - HashChunkSize).toULong())
-        val tail = handle.readDataOfLength(HashChunkSize.toULong()).toByteArrayOrNull()
-            ?: return@withContext null
-        if (head.size != HashChunkSize || tail.size != HashChunkSize) return@withContext null
+        if (fseek(file, 0L, SEEK_END) != 0) return@withContext null
+        val fileSize = ftell(file)
+        if (fileSize < HashChunkSize * 2L) return@withContext null
+        rewind(file)
+        val head = ByteArray(HashChunkSize)
+        val headRead = head.usePinned { pinned ->
+            fread(pinned.addressOf(0), 1.convert(), HashChunkSize.convert(), file).toInt()
+        }
+        if (headRead != HashChunkSize) return@withContext null
+        if (fseek(file, fileSize - HashChunkSize, SEEK_SET) != 0) return@withContext null
+        val tail = ByteArray(HashChunkSize)
+        val tailRead = tail.usePinned { pinned ->
+            fread(pinned.addressOf(0), 1.convert(), HashChunkSize.convert(), file).toInt()
+        }
+        if (tailRead != HashChunkSize) return@withContext null
         val hash = (fileSize.toULong() + head.sumAsUnsignedLongs() + tail.sumAsUnsignedLongs())
             .toString(16)
             .padStart(16, '0')
         hash to fileSize
     } finally {
-        handle.closeFile()
+        fclose(file)
     }
 }
 
@@ -152,17 +167,17 @@ private suspend fun awaitHashRequest(
         nativeRequest.setValue(range, forHTTPHeaderField = "Range")
     }
 
-    val result = suspendCancellableCoroutine { continuation ->
-        val task = NSURLSession.sharedSession.dataTaskWithRequest(
+    val result: Triple<NSData?, NSURLResponse?, NSError?>? = memScoped {
+        val response = alloc<ObjCObjectVar<NSURLResponse?>>()
+        val error = alloc<ObjCObjectVar<NSError?>>()
+        val data = NSURLConnection.sendSynchronousRequest(
             nativeRequest,
-        ) { data: NSData?, response: NSURLResponse?, error: NSError? ->
-            if (continuation.isActive) {
-                continuation.resume(Triple(data, response, error))
-            }
-        }
-        continuation.invokeOnCancellation { task.cancel() }
-        task.resume()
+            response.ptr,
+            error.ptr,
+        )
+        Triple(data, response.value, error.value)
     }
+    if (result == null) return null
     if (result.third != null) return null
     val httpResponse = result.second as? NSHTTPURLResponse ?: return null
     return HashHttpResponse(

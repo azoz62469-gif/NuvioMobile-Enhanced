@@ -6,7 +6,7 @@ import com.nuvio.app.features.simkl.SimklPkceCrypto
 
 internal const val MaxUploadedSubtitleBytes = 5 * 1024 * 1024
 
-internal data class UploadedSubtitleFile(
+data class UploadedSubtitleFile(
     val name: String,
     val bytes: ByteArray,
 )
