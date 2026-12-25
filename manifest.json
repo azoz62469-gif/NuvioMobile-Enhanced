@@ -1,0 +1,10 @@
+{
+  "id": "org.nuvio.cukur.arabic",
+  "version": "1.0.0",
+  "name": "Çukur Arabic (Original Cut)",
+  "description": "Arabic subtitles timed to the original full-length Turkish broadcast episodes.",
+  "resources": ["subtitles"],
+  "types": ["series"],
+  "idPrefixes": ["tt7431994"],
+  "catalogs": []
+}
